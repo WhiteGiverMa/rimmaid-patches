@@ -375,6 +375,12 @@
       "packageId": "whitegiver.monolyn.femalegay",
       "status": "verified-in-game",
       "source": "local canonical source; added 2026-11-26; standalone 1.7 sidecar adding a shared female/gay toggle in Monolyn General settings and standalone mod settings, mutually exclusive with hereditary abstinence while preserving sterility (+1 metabolism) and removing the abstinence romance penalty; 122 real-DLL RED/GREEN checks passed; in-game QA confirmed by user 2026-11-26; not published to Workshop"
+    },
+    {
+      "directory": "RimIOTCompatFix",
+      "packageId": "whitegiver.rimiot.compatfix",
+      "status": "smoke-loaded",
+      "source": "local canonical source; added 2026-11-29; standalone 1.7 runtime Harmony sidecar for audited CN.RimIOT (Workshop 3723972815) with fail-closed SHA-256 sentinel, 8 exact upstream unpatches restoring vanilla/ASF/Hysteresis storage search and safe guarded remote deposit/pickup, redirect allowlist, immediate Building_Storage/ASF/StorageGroup/Zone_Stockpile sync and reserved-item rebalance guard; 81 real-DLL RED/GREEN checks passed; game load smoke verified 2026-11-30; not published to Workshop"
     }
   ],
   "excluded": [

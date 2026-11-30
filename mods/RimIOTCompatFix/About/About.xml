@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimIOT 兼容与搬运修复 / RimIOT Compat Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.rimiot.compatfix</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>CN.RimIOT</packageId>
+      <displayName>RimIOT - Logistic Matrix</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3723972815</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>CN.RimIOT</li>
+    <li>adaptive.storage.framework</li>
+    <li>mehni.pickupandhaul</li>
+    <li>puremj.mjrimmods.storagerefillhysteresis</li>
+  </loadAfter>
+  <description>在运行时精确修复已审计的 RimIOT 搬运接缝：恢复原版/ASF 仓储搜索，保留安全的远程存取，阻止吐料到脚下，限制搬运重定向，并同步货架、仓储组与区域变化。不修改工坊文件或存档。上游 DLL 哈希变化时完全停用。独立 sidecar，不包含 RimIOT 代码或资源。
+Runtime-only fixes for the audited RimIOT baseline: restores vanilla/ASF storage search, guards remote pickup/deposit, prevents feet-dropping, narrows carry redirects, and synchronizes shelves, storage groups and zones. Never edits Workshop files or saves. Fails closed when the upstream DLL hash changes.</description>
+</ModMetaData>
