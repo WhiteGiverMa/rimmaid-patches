@@ -305,12 +305,6 @@
       "source": "local canonical source; added 2026-11-10; skips Wolfein HediffComp_RestoreWorkPriorities priority bookkeeping while Pawn_WorkSettings is uninitialized during raider generation; 13 real-DLL red/green checks passed; startup registration and multi-day in-game QA confirmed by user 2026-11-12; not published to Workshop"
     },
     {
-      "directory": "DMSLDrillingBargePerfFix",
-      "packageId": "whitegiver.dmsl.drillingbargeperffix",
-      "status": "active",
-      "source": "local canonical source; added 2026-11-13; per-map deep-resource index replaces the full-map drilling barge work scan and the repeated DefDatabase/comps lookup while keeping upstream TryGetDeepResource results cell for cell; 45 real-DLL checks and 211,250 cell/mode comparisons passed; in-game QA confirmed by user 2026-11-13 with the DPA Work Giver hotspot gone; not published to Workshop"
-    },
-    {
       "directory": "CeleTechTurretUpgradePerfFix",
       "packageId": "whitegiver.celetech.turretupgradeperffix",
       "status": "active",
@@ -453,6 +447,10 @@
     {
       "name": "UFLIVirtualWorkerFix",
       "reason": "retired 2026-11-24 after upstream KindSeal.UFLI (Workshop 3651799915, UFRecipes.dll updated 2026-11-22) fixed virtual worker generation and normalization in MapComponent_UFAutoVirtualWorkerPool: CreateWorker now passes forceNoIdeo=true and forceNoBackstory=true and calls MakeWorkCapable (stripping work-disabling genes/traits, assigning work-neutral childhood/adulthood backstories, calling Notify_DisabledWorkTypesChanged), Refresh sets every skill Level to skillLevel, and TryAcquire/Refresh dropped the redundant SkillDef parameter (triggering this sidecar's signature-drift retirement error). Retained under archive/ with unchanged release DLL, source, validation and original README; not recommended for installation"
+    },
+    {
+      "name": "DMSLDrillingBargePerfFix",
+      "reason": "retired 2026-12-03 after upstream The Dead Man's Switch - Legion 2.1.0 (Workshop 3666117000, DMS_Legion.dll SHA-256 0381d43a...) implemented both optimizations natively: CompDrillingBargeDeepResourceOverlay.IsExcludedDeepResource now uses DefOf + cached CompProperties + HashSet<string>(Ordinal), and DeepResourceGridTrackerComponent maintains an incremental 21-cell coverage index via DeepResourceGrid.SetAt and feeds WorkGiver_DrillingBargeDeepDrill.PotentialWorkCellsGlobal together with IncludePendingWorkCells. Upstream also removed the experimental toggle and reduced DrillingBargeValidDrillCellsCacheComponent to a save-compat shell without MapComponentTick(), causing this sidecar to throw ArgumentException mid-Apply and intercept the new pending-portion delivery cells. Retained under archive/ with unchanged release DLL, source, validation and original README; not recommended for installation"
     }
   ]
 }

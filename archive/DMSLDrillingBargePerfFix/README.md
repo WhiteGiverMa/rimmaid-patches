@@ -1,3 +1,5 @@
+> **已退役（2026-12-03）**：上游「The Dead Man's Switch - Legion」（`Srxf.DeadManSwitch.Legion`，工坊 `3666117000`，2026-12-02 发布的 `2.1.0` / 本机 2026-12-03 `DMS_Legion.dll` SHA-256 `0381d43a…`）已官方实装两项优化：① `CompDrillingBargeDeepResourceOverlay.IsExcludedDeepResource` 改为 `DefOf` + 静态缓存 `CompProperties` + 内部 `HashSet<string>(Ordinal)`；② `DeepResourceGridTrackerComponent` 通过 `DeepResourceGrid.SetAt` 前后置补丁增量维护 21 格覆盖计数 `_coveringOreCounts` 并缓存候选列表，`WorkGiver_DrillingBargeDeepDrill.PotentialWorkCellsGlobal` 直接返回它并合并新增的待投放格（`IncludePendingWorkCells`）。同时上游移除了实验工作逻辑开关，并将 `DrillingBargeValidDrillCellsCacheComponent` 精简为兼容旧存档的空壳（不再覆写 `MapComponentTick()`），导致本补丁在尝试 patch 该方法时抛 `ArgumentException` 并中断后半段缓存同步补丁注册；且前 3 个已挂上的前缀会截断新版待投放格逻辑。已从游戏停用并移入 `archive/` 留档，不建议继续安装。
+
 # DMS 军团钻井驳机性能优化 / DMS Legion Drilling Barge Perf Fix
 
 | 项目 / Item | 值 / Value |
