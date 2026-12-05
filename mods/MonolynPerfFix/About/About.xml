@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>墨诺灵性能优化 / Monolyn Performance Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.monolyn.perffix</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>ASEL.MonolynRace</packageId>
+      <displayName>Monolyn Race</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3742031864</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>ASEL.MonolynRace</li>
+  </loadAfter>
+  <description>针对墨诺灵（Monolyn Race）6 条热点链的独立 Harmony sidecar：属性 stat 弱引用短缓存、机械体建造带宽精准索引、洗礼池警报索引、Pawn.SetFaction 亲属关系早退、光芒网络建拆合并与环检测/框选去重、光芒伤害单遍 LOS 与多地图修正。零编译期上游依赖、逐模块契约校验、签名漂移时只跳过该模块，不写存档，可随时装卸。
+
+Independent Harmony sidecar for six Monolyn Race hot paths: short-lived weak stat cache, exact mech-production index, baptismal-font alert index, SetFaction kinship early exit, light-network batch/loop/draw dedupe, and single-pass multi-map light damage. No compile-time upstream dependency, per-module contract checks, fail-closed per module, nothing scribed.</description>
+</ModMetaData>

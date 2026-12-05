@@ -91,6 +91,7 @@
 | `DMSTributeCollectorFix` | [DMS 征募代理隔离修复](mods/DMSTributeCollectorFix/README.md)，将 `DMS_Caravan_TributeCollector` 的分类改离原版帝国专用 `TributeCollector` 事件随机池，保留 DMS 普通商队、呼叫许可与艾丽萨引用 | 2026-11-12 新增，纯 XML，88 项离线 RED/GREEN 检查通过，2026-11-26 用户确认游戏内验证通过 |
 | `MonolynFemaleGay` | [墨诺灵全员女性同性恋](mods/MonolynFemaleGay/README.md)，在墨诺灵常规页与本补丁设置页共享额外开关，与遗传性禁欲互斥，使墨诺灵全员女性且同性恋、保留绝育（代谢 +1）并取消禁欲恋爱惩罚 | 2026-11-26 新增，真实 DLL 122 项 RED/GREEN 检查通过，2026-11-26 用户确认游戏内验证通过 |
 | `RimIOTCompatFix` | [RimIOT 兼容与搬运修复](mods/RimIOTCompatFix/README.md)，精确撤除 8 项问题钩子以恢复原版/ASF/StorageRefillHysteresis 仓储搜索并守卫远程存取防脚下吐料、收窄重定向白名单、补齐货架/仓储组/区域同步与预留物品防瞬移，内置上游哈希哨兵 | 2026-11-29 新增，真实 DLL 81 项 RED/GREEN 检查通过，2026-11-30 游戏加载烟测通过 |
+| `MonolynPerfFix` | [墨诺灵性能优化](mods/MonolynPerfFix/README.md)，针对 `ASEL.MonolynRace` 的 6 模块独立侧挂补丁：熔炉与提灯 stat 弱引用 60t 缓存、机械体建造带宽与洗礼池警报精准索引、`SetFaction` 亲属早退与离图入图兜底、光芒网络建拆合并/不动点早停/防环 DFS/框选去重、光芒伤害单遍 LOS 与多地图修正 | 2026-12-04 新增，真实 DLL 132 项 RED/GREEN 检查通过，2026-12-05 游戏加载烟测 6/6 模块激活 |
 
 完整的上游 mod 历史本地镜像被有意排除。`archive/` 保留给已退役的实验（如 [ConduitRoomStatsFix](archive/ConduitRoomStatsFix/README.zh-CN.md)、[MTOEWYHealthInheritanceFix](archive/MTOEWYHealthInheritanceFix/README.md)、[Fix_WRMegaCorp_QuestPartCSC](archive/Fix_WRMegaCorp_QuestPartCSC/README.md)、[DMSSRSolitonChargeDecay](archive/DMSSRSolitonChargeDecay/README.md)，后者于 2026-11-13 在上游修复及作者确认重型停火清零设计后退役）；`tools/` 保留给非玩法补丁的诊断工具（如 [GizmoDiag](tools/GizmoDiag/README.zh-CN.md)）。
 
