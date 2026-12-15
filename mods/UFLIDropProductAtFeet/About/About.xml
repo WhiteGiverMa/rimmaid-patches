@@ -3,7 +3,7 @@
   <name>联合轻工打印机脚底输出 / UFLI Drop Product At Feet</name>
   <author>WhiteGiverMa</author>
   <packageId>whitegiver.ufli.dropproductatfeet</packageId>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.0.2</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
