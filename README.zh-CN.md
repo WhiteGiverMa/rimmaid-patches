@@ -95,6 +95,7 @@
 | MTOEWYStasisStorage | [艾蒂尔冻结空间](mods/MTOEWYStasisStorage/README.md)，在原设置页收起/恢复艾蒂尔，原子回滚、当前地图原样恢复活体、死亡/走失透传及 Corpse 持久化 | 2026-11-26 新增；1.0.1 改用 WorldComponent 并兼容迁移旧档，真实 DLL 153 项 RED/GREEN 检查通过，游戏内 QA 待做 |
 | PocketSandWeaponCodexCompat | [Pocket Sand × 墨诺灵武库圣典兼容](mods/PocketSandWeaponCodexCompat/README.md)，在 Pocket Sand 武器栏显示并切换提灯/圣典武器，支持满灯互换、A2 原灯回存、右键落地及非人形机兵透传 | 2026-12-01 新增，真实 DLL RED 4/4 与 GREEN 26/26 检查通过，游戏内 QA 待做 |
 | UFLIMasterworkLetterToggle | [联合轻工打印机杰作蓝信开关](mods/UFLIMasterworkLetterToggle/README.md)，通过 Mod 设置与打印机底部开关默认静默全息打印机产出杰作/传奇的蓝信，不影响普通制造与成品品质/艺术记录 | 2026-12-05 新增，真实 DLL 100 项 RED/GREEN/DRIFT 检查通过，游戏内 QA 待做 |
+| EmbergardenTentacleProjectileFix | [烬园触手炮弹索引修复](mods/EmbergardenTentacleProjectileFix/README.md)，为 Embergarden.Projectile_Tentacle.Tick/HitEffect 补齐轨迹列表下界与空表保护，带契约校验与上游哈希哨兵 | 2026-12-10 新增，真实 DLL 7 项 RED/GREEN 检查通过，游戏内 QA 待做 |
 
 完整的上游 mod 历史本地镜像被有意排除。`archive/` 保留给已退役的实验（如 [ConduitRoomStatsFix](archive/ConduitRoomStatsFix/README.zh-CN.md)、[MTOEWYHealthInheritanceFix](archive/MTOEWYHealthInheritanceFix/README.md)、[Fix_WRMegaCorp_QuestPartCSC](archive/Fix_WRMegaCorp_QuestPartCSC/README.md)、[DMSSRSolitonChargeDecay](archive/DMSSRSolitonChargeDecay/README.md)，后者于 2026-11-13 在上游修复及作者确认重型停火清零设计后退役）；`tools/` 保留给非玩法补丁的诊断工具（如 [GizmoDiag](tools/GizmoDiag/README.zh-CN.md)）。
 

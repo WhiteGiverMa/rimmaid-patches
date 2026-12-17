@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>烬园触手炮弹索引修复 / Embergarden Tentacle Projectile Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.embergarden.tentacleprojectilefix</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>breadmo.cinders</packageId>
+      <displayName>Cinders of the Embergarden</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3421959154</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>breadmo.cinders</li>
+  </loadAfter>
+  <description>修复 Cinders of the Embergarden 的触手炮弹（Cinder_TentacleGourdProjB，战争机器/触手炮塔使用）在战斗中刷 ArgumentOutOfRangeException 的问题。上游 Projectile_Tentacle 的轨迹列表没有下界保护：HitEffect 在空轨迹时会把 index 钳成 -1，Tick 在负 flightTicks 时会先读 tentacles[index - 1]，两者都会让 List.get_Item 抛越界；异常打断 Tick 的 Impact 分支后，炮弹可能重复报错或丢失命中结算。独立 Harmony sidecar：零 Embergarden.dll 编译期依赖、运行时契约校验、上游哈希哨兵、缺失签名时静默跳过，不改工坊文件或存档。禁用本补丁并重启即完全回退。
+
+Fixes the combat ArgumentOutOfRangeException from Cinders of the Embergarden's tentacle projectile (Cinder_TentacleGourdProjB, used by the war machine's tentacle turret). The upstream Projectile_Tentacle has no lower-bound guard: HitEffect clamps index to -1 when the trail list is empty, and Tick reads tentacles[index - 1] before checking the list when flightTicks is negative. Both throw from List.get_Item; the exception aborts the Impact branch, so the shot can repeat errors or lose its hit resolution. Independent Harmony sidecar: no compile-time dependency on Embergarden.dll, runtime contract checks, upstream hash sentinel, fails closed when a signature disappears, and never edits Workshop files or saves. Disable and restart for a complete rollback.</description>
+</ModMetaData>

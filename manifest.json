@@ -399,6 +399,12 @@
       "packageId": "whitegiver.ufli.masterworklettertoggle",
       "status": "game-qa-pending",
       "source": "local canonical source; added 2026-12-05; standalone 1.7 Harmony sidecar for UFLI (Workshop 3651799915) adding a persistent Mod Settings and printer gizmo toggle (default off) to silence Masterwork/Legendary blue craft letters during Building_SuperWorkbench.Produce without affecting normal crafting or quality/art/tale records; 100 real-DLL RED/GREEN/DRIFT checks passed; game QA pending; not published to Workshop"
+    },
+    {
+      "directory": "EmbergardenTentacleProjectileFix",
+      "packageId": "whitegiver.embergarden.tentacleprojectilefix",
+      "status": "game-qa-pending",
+      "source": "local canonical source; added 2026-12-10; standalone 1.7 Harmony sidecar for Cinders of the Embergarden (Workshop 3421959154) guarding negative and empty-trail index accesses in Embergarden.Projectile_Tentacle.Tick/HitEffect with runtime contract checks and upstream hash sentinel; 7 real-DLL RED/GREEN checks passed; game QA pending; not published to Workshop"
     }
   ],
   "excluded": [
