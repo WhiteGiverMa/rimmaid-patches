@@ -266,7 +266,7 @@
       "directory": "UFLIDropProductAtFeet",
       "packageId": "whitegiver.ufli.dropproductatfeet",
       "status": "active",
-      "source": "local canonical source; added 2026-11-09; optional UFLI super workbench output at InteractionCell via ThingPlaceMode.Near with persistent Mod Settings and Command_Toggle; original remote delivery restored when disabled; real DLL red/green passed; in-game QA confirmed by user 2026-11-09; not published to Workshop"
+      "source": "local canonical source; added 2026-11-09; upgraded to 1.0.2 on 2026-12-15 (runtime UFRecipes resolution with fail-closed contract checks and UFLI void DeliverProduct/PlaceProductNear adaptation); optional UFLI super workbench output at InteractionCell via ThingPlaceMode.Near with persistent Mod Settings and Command_Toggle; original remote delivery restored when disabled; real DLL red/green passed; in-game QA confirmed by user 2026-11-09; not published to Workshop"
     },
     {
       "directory": "ITabGenesWidthFix",
