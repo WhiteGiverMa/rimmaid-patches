@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UFLIMasterworkLetterToggle.SettingsCategory>UFLI: Printer Masterwork Letters</UFLIMasterworkLetterToggle.SettingsCategory>
+  <UFLIMasterworkLetterToggle.Label>Holographic printers: allow Masterwork/Legendary blue letters</UFLIMasterworkLetterToggle.Label>
+  <UFLIMasterworkLetterToggle.Tooltip>Off (default): silence the vanilla blue craft letter when the UFLI holographic printer produces a Masterwork or Legendary item. Normal workbenches and colonist crafting are never affected, and product quality and author records are unchanged. On: restore vanilla printer blue letters. Changes apply immediately and persist globally across saves.</UFLIMasterworkLetterToggle.Tooltip>
+  <UFLIMasterworkLetterToggle.SettingsDescription>You can also select a UFLI holographic printer and use its bottom "Masterwork letters" toggle. This global option affects every printer in every save; this patch stores no save-file data.</UFLIMasterworkLetterToggle.SettingsDescription>
+  <UFLIMasterworkLetterToggle.GizmoLabel>Masterwork letters</UFLIMasterworkLetterToggle.GizmoLabel>
+  <UFLIMasterworkLetterToggle.GizmoDescription>Checked: restore vanilla blue letters for Masterwork/Legendary printer output.\nUnchecked (default): silence those letters.\n\nNormal workbenches and colonist crafting are always unaffected; product quality, authorship and art records stay intact.\nClick to switch and save immediately. Applies to every printer in every save.</UFLIMasterworkLetterToggle.GizmoDescription>
+</LanguageData>

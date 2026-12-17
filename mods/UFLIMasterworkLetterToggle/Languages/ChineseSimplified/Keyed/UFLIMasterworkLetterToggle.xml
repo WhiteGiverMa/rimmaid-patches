@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UFLIMasterworkLetterToggle.SettingsCategory>联合轻工：打印机杰作蓝信</UFLIMasterworkLetterToggle.SettingsCategory>
+  <UFLIMasterworkLetterToggle.Label>全息打印机：允许弹出杰作/传奇蓝信</UFLIMasterworkLetterToggle.Label>
+  <UFLIMasterworkLetterToggle.Tooltip>关闭（默认）：静默联合全息打印机产出杰作/传奇时的右侧蓝信通知，不影响普通工作台和殖民者手工制造的蓝信，也不影响成品品质与作者记录。开启：恢复全息打印机产出杰作/传奇时的原版蓝信通知。更改立即生效，全局跨存档保存。</UFLIMasterworkLetterToggle.Tooltip>
+  <UFLIMasterworkLetterToggle.SettingsDescription>也可以选中联合全息打印机，点击底部的「杰作蓝信」开关。此选项是全局设置，对所有打印机和所有存档生效；本补丁不写入任何存档数据。</UFLIMasterworkLetterToggle.SettingsDescription>
+  <UFLIMasterworkLetterToggle.GizmoLabel>杰作蓝信</UFLIMasterworkLetterToggle.GizmoLabel>
+  <UFLIMasterworkLetterToggle.GizmoDescription>勾选：全息打印机产出杰作/传奇时恢复原版蓝色信件。\n未勾选（默认）：静默这些蓝信。\n\n普通工作台与殖民者手工制造始终不受影响；成品品质、作者与艺术记录不变。\n点击立即切换并保存；对所有打印机和所有存档生效。</UFLIMasterworkLetterToggle.GizmoDescription>
+</LanguageData>
