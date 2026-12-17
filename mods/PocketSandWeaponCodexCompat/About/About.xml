@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Pocket Sand × 墨诺灵武库圣典 / Weapon Codex Compatibility</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.pocketsand.weaponcodexcompat</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
+    <li><packageId>usagirei.pocketsand</packageId><displayName>Pocket Sand</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2226330302</steamWorkshopUrl></li>
+    <li><packageId>ASEL.MonolynRace</packageId><displayName>Monolyn Race</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/3742031864</steamWorkshopUrl></li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>usagirei.pocketsand</li>
+    <li>whitegiver.pocketsand.equipreservationfix</li>
+    <li>ASEL.MonolynRace</li>
+  </loadAfter>
+  <description>在 Pocket Sand 武器栏中显示并切换白色提灯、武库圣典里存放的武器。切出后优先回原提灯；没有空位时收进背包。右键直接丢到地图。</description>
+</ModMetaData>

@@ -387,6 +387,12 @@
       "packageId": "whitegiver.mtoewy.stasisstorage",
       "status": "game-qa-pending",
       "source": "local canonical source; added 2026-11-26; 1.0.1 on 2026-11-27 moves frozen pawn storage to WorldComponent after faction/ideo managers, retains the old GameComponent as a migration shell with timetable repair, and verifies real load-order RED/GREEN plus legacy migration; 153 real-DLL checks passed; game QA pending; not published to Workshop"
+    },
+    {
+      "directory": "PocketSandWeaponCodexCompat",
+      "packageId": "whitegiver.pocketsand.weaponcodexcompat",
+      "status": "game-qa-pending",
+      "source": "local canonical source; added 2026-12-01; standalone 1.7 Harmony sidecar integrating Pocket Sand (Workshop 2226330302) weapon bar with ASEL.MonolynRace (Workshop 3742031864) CompWeaponCodexStorage lanterns/codexes, supporting full-lantern swap, A2 return-to-origin memory, direct drop, and non-humanlike mech passthrough; real-DLL RED 4/4 and GREEN 26/26 passed; game QA pending; not published to Workshop"
     }
   ],
   "excluded": [
