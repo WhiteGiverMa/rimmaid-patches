@@ -381,6 +381,12 @@
       "packageId": "whitegiver.monolyn.perffix",
       "status": "smoke-loaded",
       "source": "local canonical source; added 2026-12-04; standalone 1.7 runtime Harmony sidecar for audited ASEL.MonolynRace (Workshop 3742031864) with zero compile-time upstream dependency and per-module fail-closed contract checks across 6 hot paths: weak 60-tick stat cache (Crucible MaxHeat/CoolingRate, lantern MaxLight/decay/charge), exact ConstructFormator mech-production index, exact BaptismalFont alert index with cross-game reset and read prune, SetFaction kinship early exit plus off-map SpawnSetup fallback and lazy Consanguinity def lookup, light-network batching/fixed-point early-exit/iterative DFS loopDetecter/single-frame overlay dedupe, and single-pass multi-map HediffComp_LightDamage with null-def tail guard; 132 real-DLL RED/GREEN checks passed; game load smoke verified 2026-12-05 (6/6 modules active) with follow-up startup DefDatabase red-log fix rebuilt; not published to Workshop"
+    },
+    {
+      "directory": "MTOEWYStasisStorage",
+      "packageId": "whitegiver.mtoewy.stasisstorage",
+      "status": "game-qa-pending",
+      "source": "local canonical source; added 2026-11-26; 1.0.1 on 2026-11-27 moves frozen pawn storage to WorldComponent after faction/ideo managers, retains the old GameComponent as a migration shell with timetable repair, and verifies real load-order RED/GREEN plus legacy migration; 153 real-DLL checks passed; game QA pending; not published to Workshop"
     }
   ],
   "excluded": [

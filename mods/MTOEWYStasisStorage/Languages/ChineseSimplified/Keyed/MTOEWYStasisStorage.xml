@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MTOEWYStasisStorage_StoreButton>收起艾蒂尔</MTOEWYStasisStorage_StoreButton>
+  <MTOEWYStasisStorage_StoreHelp>把艾蒂尔收进冻结空间。暂停一切成长、需求、衰老、事件与 Tick，不占用地图性能；随时可用「恢复艾蒂尔」放回当前地图。</MTOEWYStasisStorage_StoreHelp>
+  <MTOEWYStasisStorage_StoreConfirm>要把艾蒂尔收进冻结空间吗？她会停止一切成长、需求、衰老、事件与 Tick，不消耗地图性能。之后可随时用本行的「恢复艾蒂尔」把她放回当前地图。</MTOEWYStasisStorage_StoreConfirm>
+  <MTOEWYStasisStorage_StoreDisabledNoGame>请先载入存档。</MTOEWYStasisStorage_StoreDisabledNoGame>
+  <MTOEWYStasisStorage_StoreDisabledNoTarget>当前存档没有已登记的艾蒂尔。</MTOEWYStasisStorage_StoreDisabledNoTarget>
+  <MTOEWYStasisStorage_StoreDisabledAlreadyStored>艾蒂尔当前已在冻结空间中，请点「恢复艾蒂尔」取出。</MTOEWYStasisStorage_StoreDisabledAlreadyStored>
+  <MTOEWYStasisStorage_StoreDisabledBusy>正在恢复艾蒂尔，请等待恢复事务完成。</MTOEWYStasisStorage_StoreDisabledBusy>
+  <MTOEWYStasisStorage_StoreDisabledUnavailable>艾蒂尔当前不处于可安全收起的正常活跃状态。</MTOEWYStasisStorage_StoreDisabledUnavailable>
+  <MTOEWYStasisStorage_StoreDisabledDead>艾蒂尔已死亡、失踪或对象已不可用，无法收起。</MTOEWYStasisStorage_StoreDisabledDead>
+  <MTOEWYStasisStorage_StoreDisabledCaravan>艾蒂尔正在商队中，请先让她返回地图后再收起。</MTOEWYStasisStorage_StoreDisabledCaravan>
+  <MTOEWYStasisStorage_StoreDisabledUnsafeLocation>艾蒂尔未生成在地图上，也不处于可安全收起的WorldPawns状态。</MTOEWYStasisStorage_StoreDisabledUnsafeLocation>
+  <MTOEWYStasisStorage_StoreFailed>收起失败；艾蒂尔已尽可能放回原位置，请查看日志。</MTOEWYStasisStorage_StoreFailed>
+  <MTOEWYStasisStorage_StoreSuccess>艾蒂尔已进入冻结空间，成长、需求、衰老、事件与 Tick 均已暂停。</MTOEWYStasisStorage_StoreSuccess>
+  <MTOEWYStasisStorage_RecoveryDisabledNeedsMap>请先进入一张地图后再恢复冻结中的艾蒂尔。</MTOEWYStasisStorage_RecoveryDisabledNeedsMap>
+  <MTOEWYStasisStorage_RecoveryDisabledNoSafeCell>当前地图没有可安全放置艾蒂尔的空格；她仍安全留在冻结空间中。</MTOEWYStasisStorage_RecoveryDisabledNoSafeCell>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpse>冻结容器中是艾蒂尔的遗体或异常死亡对象，请交由原模组的死亡恢复流程处理。</MTOEWYStasisStorage_RecoveryDisabledCorpse>
+  <MTOEWYStasisStorage_RecoveryFailed>恢复失败；艾蒂尔已尽可能放回冻结空间，请查看日志。</MTOEWYStasisStorage_RecoveryFailed>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseNeedsHome>遗体交接要求当前存档至少存在一张玩家基地地图；不会将遗体移出冻结容器。</MTOEWYStasisStorage_RecoveryDisabledCorpseNeedsHome>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseNoBase>原模组没有找到可接收遗体的基地安全落点；遗体仍留在冻结容器中。</MTOEWYStasisStorage_RecoveryDisabledCorpseNoBase>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseOwnership>原模组恢复保险库的所有权未通过校验；不会将遗体移出冻结容器。</MTOEWYStasisStorage_RecoveryDisabledCorpseOwnership>
+  <MTOEWYStasisStorage_RecoveryCorpseHandoffFailed>原模组未能接收艾蒂尔的遗体，已将同一遗体安全归还冻结容器。</MTOEWYStasisStorage_RecoveryCorpseHandoffFailed>
+  <MTOEWYStasisStorage_RecoveryConfirmStasis>要把冻结空间中的艾蒂尔放回当前地图吗？她会原样返回，保留全部健康状态与需求值；不会重置需求，也不会触发死亡恢复。</MTOEWYStasisStorage_RecoveryConfirmStasis>
+</LanguageData>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MTOEWYStasisStorage_StoreButton>Stow Aidier</MTOEWYStasisStorage_StoreButton>
+  <MTOEWYStasisStorage_StoreHelp>Place Aidier in stasis. Pauses growth, needs, aging, events and ticks with no map performance cost. Use Recover Aidier at any time to place her on the current map.</MTOEWYStasisStorage_StoreHelp>
+  <MTOEWYStasisStorage_StoreConfirm>Place Aidier in stasis? All growth, needs, aging, events and ticks will stop, with no map performance cost. You can use Recover Aidier in this row at any time to place her on the current map.</MTOEWYStasisStorage_StoreConfirm>
+  <MTOEWYStasisStorage_StoreDisabledNoGame>Load a save first.</MTOEWYStasisStorage_StoreDisabledNoGame>
+  <MTOEWYStasisStorage_StoreDisabledNoTarget>No Aidier is registered in this save.</MTOEWYStasisStorage_StoreDisabledNoTarget>
+  <MTOEWYStasisStorage_StoreDisabledAlreadyStored>Aidier is already in stasis. Use Recover Aidier to take her out.</MTOEWYStasisStorage_StoreDisabledAlreadyStored>
+  <MTOEWYStasisStorage_StoreDisabledBusy>Aidier recovery is in progress. Wait for the transaction to finish.</MTOEWYStasisStorage_StoreDisabledBusy>
+  <MTOEWYStasisStorage_StoreDisabledUnavailable>Aidier is not active and in a safe state to stow.</MTOEWYStasisStorage_StoreDisabledUnavailable>
+  <MTOEWYStasisStorage_StoreDisabledDead>Aidier is dead, missing, destroyed or otherwise unavailable and cannot be stowed.</MTOEWYStasisStorage_StoreDisabledDead>
+  <MTOEWYStasisStorage_StoreDisabledCaravan>Aidier is in a caravan. Bring her back to a map before stowing her.</MTOEWYStasisStorage_StoreDisabledCaravan>
+  <MTOEWYStasisStorage_StoreDisabledUnsafeLocation>Aidier is neither spawned on a map nor safely available in WorldPawns.</MTOEWYStasisStorage_StoreDisabledUnsafeLocation>
+  <MTOEWYStasisStorage_StoreFailed>Stowing failed. Aidier was returned to her original location where possible; check the log.</MTOEWYStasisStorage_StoreFailed>
+  <MTOEWYStasisStorage_StoreSuccess>Aidier is now in stasis. Growth, needs, aging, events and ticks are paused.</MTOEWYStasisStorage_StoreSuccess>
+  <MTOEWYStasisStorage_RecoveryDisabledNeedsMap>Enter a map before recovering Aidier from stasis.</MTOEWYStasisStorage_RecoveryDisabledNeedsMap>
+  <MTOEWYStasisStorage_RecoveryDisabledNoSafeCell>No safe empty cell is available on the current map. Aidier remains safely in stasis.</MTOEWYStasisStorage_RecoveryDisabledNoSafeCell>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpse>The stasis container holds Aidier's corpse or an invalid dead pawn. Use the original mod's death recovery pipeline.</MTOEWYStasisStorage_RecoveryDisabledCorpse>
+  <MTOEWYStasisStorage_RecoveryFailed>Recovery failed. Aidier was returned to stasis where possible; check the log.</MTOEWYStasisStorage_RecoveryFailed>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseNeedsHome>A corpse handoff requires at least one player home map. The corpse will not leave stasis.</MTOEWYStasisStorage_RecoveryDisabledCorpseNeedsHome>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseNoBase>The original mod found no safe recovery cell at an eligible home base. The corpse remains in stasis.</MTOEWYStasisStorage_RecoveryDisabledCorpseNoBase>
+  <MTOEWYStasisStorage_RecoveryDisabledCorpseOwnership>The original recovery vault's ownership is not verified. The corpse will not leave stasis.</MTOEWYStasisStorage_RecoveryDisabledCorpseOwnership>
+  <MTOEWYStasisStorage_RecoveryCorpseHandoffFailed>The original mod did not accept Aidier's corpse. The same corpse has been returned safely to stasis.</MTOEWYStasisStorage_RecoveryCorpseHandoffFailed>
+  <MTOEWYStasisStorage_RecoveryConfirmStasis>Place Aidier from stasis onto the current map? She returns unchanged, with all hediffs and need values preserved. Needs are not reset and death recovery is not triggered.</MTOEWYStasisStorage_RecoveryConfirmStasis>
+</LanguageData>
