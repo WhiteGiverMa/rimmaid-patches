@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Ancot 充能武器炮塔兼容修复 / Ancot Weapon Turret Compatibility Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.ancot.weaponturretfix</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Ancot.AncotLibrary</packageId>
+      <displayName>Ancot Library</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2988801276</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ancot.AncotLibrary</li>
+    <li>Vortex.WeaponStation</li>
+  </loadAfter>
+  <description>让 Ancot Library 的充能/能量武器在炮塔与武器基站上正常工作。修复非 Pawn 射手（Building_TurretGun / Weapon Station 等）上的空引用红字、无限连发，以及炮塔依赖的 castCompleteCallback 被 Verb.Reset() 抹掉后丢失射击冷却的问题，并为装在炮塔里的未生成武器补上 CompWeaponCharge 的 tick。独立 sidecar：零编译依赖、契约校验、缺失签名时静默跳过，不改工坊文件或存档。
+
+Makes Ancot Library charge/energy weapons usable on turrets and weapon stations: guards the non-Pawn caster null references, preserves the turret castCompleteCallback that Verb.Reset() wipes (lost burst cooldown), and ticks the mounted weapon's CompWeaponCharge while it sits despawned inside a turret. Independent sidecar: no compile-time dependency on upstream assemblies, contract-checked, fails closed when a target signature disappears, and never edits Workshop files or saves.</description>
+</ModMetaData>

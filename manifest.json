@@ -405,6 +405,12 @@
       "packageId": "whitegiver.embergarden.tentacleprojectilefix",
       "status": "game-qa-pending",
       "source": "local canonical source; added 2026-12-10; standalone 1.7 Harmony sidecar for Cinders of the Embergarden (Workshop 3421959154) guarding negative and empty-trail index accesses in Embergarden.Projectile_Tentacle.Tick/HitEffect with runtime contract checks and upstream hash sentinel; 7 real-DLL RED/GREEN checks passed; game QA pending; not published to Workshop"
+    },
+    {
+      "directory": "AncotWeaponTurretFix",
+      "packageId": "whitegiver.ancot.weaponturretfix",
+      "status": "game-qa-pending",
+      "source": "local canonical source; added 2026-12-12; standalone 1.7 Harmony sidecar for Ancot Library (Workshop 2988801276) guarding non-Pawn turret/Weapon Station caster null references, preserving castCompleteCallback across Verb.Reset to stop lost burst cooldowns, and ticking mounted weapon CompWeaponCharge; 54 real-DLL RED/GREEN checks passed; game QA pending; not published to Workshop"
     }
   ],
   "excluded": [
