@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <WGGravshipMapSize.SettingsCategory>逆重飞船落地点尺寸</WGGravshipMapSize.SettingsCategory>
+  <WGGravshipMapSize.DefaultPresetLabel>起飞选点默认尺寸</WGGravshipMapSize.DefaultPresetLabel>
+  <WGGravshipMapSize.SettingsDesc>设置每次打开逆重飞船「选择着陆地点」界面时的初始选项。你在世界地图底部栏切换的尺寸会绑定到该次飞行并随存档保存，绝不会改动世界默认尺寸（World.info.initialMapSize）、现有主图或其他非飞船新建地图。</WGGravshipMapSize.SettingsDesc>
+  <WGGravshipMapSize.ShowPreviewNoteLabel>在 Map Preview 窗口叠加「地形参考」尺寸角标</WGGravshipMapSize.ShowPreviewNoteLabel>
+  <WGGravshipMapSize.ShowPreviewNoteTooltip>在飞船选点预览窗口左上角显示当前预览尺寸与「地形参考（不含飞船清场）」提示。</WGGravshipMapSize.ShowPreviewNoteTooltip>
+
+  <WGGravshipMapSize.ButtonLabel>落地图：{0}</WGGravshipMapSize.ButtonLabel>
+  <WGGravshipMapSize.WorldDefaultShort>原版默认（{0}×{0}）</WGGravshipMapSize.WorldDefaultShort>
+  <WGGravshipMapSize.WorldDefaultMenu>沿用世界默认（{0}×{0}，{1} 格）</WGGravshipMapSize.WorldDefaultMenu>
+  <WGGravshipMapSize.WorldDefaultNoWorld>沿用世界默认</WGGravshipMapSize.WorldDefaultNoWorld>
+  <WGGravshipMapSize.PresetShort>{0}×{0}</WGGravshipMapSize.PresetShort>
+  <WGGravshipMapSize.PresetMenu>{0} · {1}</WGGravshipMapSize.PresetMenu>
+  <WGGravshipMapSize.TooSmallSuffix>（船体过宽，需 ≥{0}×{0}）</WGGravshipMapSize.TooSmallSuffix>
+  <WGGravshipMapSize.ClampedNotice>所选默认尺寸过小，已自动调整为安全尺寸 {0}×{0}。</WGGravshipMapSize.ClampedNotice>
+
+  <WGGravshipMapSize.PickerTooltip>选择本趟逆重飞船在新建普通地表地图降落时的地图大小。
+当前船体跨度：{0}×{1}（安全下限：{2}×{2}）
+
+• 仅对新建普通空白地表生效；主基地与已有地图不会改变。
+• 太空、小行星、营地与带最小尺寸要求的任务点继续遵循原版规则。
+• Map Preview 会按实际生效尺寸重绘，但预览不含飞船降落清场，仅供地形参考。</WGGravshipMapSize.PickerTooltip>
+
+  <WGGravshipMapSize.TileStatusExisting>当前选中地块：已有地图（{0}×{1}，降落不改变原尺寸）</WGGravshipMapSize.TileStatusExisting>
+  <WGGravshipMapSize.TileStatusFixed>当前选中地块：原版固定/动态规则（预计 {0}×{1}）</WGGravshipMapSize.TileStatusFixed>
+  <WGGravshipMapSize.TileStatusSiteRaised>当前选中地块：受任务点最小尺寸约束，实际将生成 {0}×{1}</WGGravshipMapSize.TileStatusSiteRaised>
+  <WGGravshipMapSize.TileStatusEffective>当前选中地块：新建落地图将生成 {0}×{1}</WGGravshipMapSize.TileStatusEffective>
+
+  <WGGravshipMapSize.PreviewBadge>{0}×{1} · 地形参考（不含飞船清场）</WGGravshipMapSize.PreviewBadge>
+</LanguageData>

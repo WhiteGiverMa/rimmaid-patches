@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>逆重飞船落地点尺寸选择 / Gravship Landing Map Size</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.odyssey.gravshiplandingmapsize</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>ludeon.rimworld.odyssey</packageId>
+      <displayName>Odyssey</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>ludeon.rimworld.odyssey</li>
+    <li>m00nl1ght.mappreview</li>
+  </loadAfter>
+  <description>在逆重飞船起飞前的「选择着陆地点」界面新增落地点地图尺寸选择器，支持在「沿用世界初始尺寸」与原版全部预设尺寸（200×200 至 325×325；开启测试尺寸时含 350×350、400×400）之间按航次选择。仅覆盖新建普通地表落地图的基础尺寸，不修改 World.info.initialMapSize、主基地或既有地图，完整保留太空、小行星、营地与任务点的原版尺寸规则。起飞前按船体尺寸自动禁用过小档位；安装 Map Preview 时同步重算预览尺寸、刷新同格缓存并标注「地形参考」。
+
+Adds a per-flight landing map size selector to Odyssey's "Choose where to land" world picker, offering "World default" and all vanilla map size presets (200x200 to 325x325, plus 350x350 and 400x400 when test sizes are enabled). Replaces only the base default size in GravshipUtility.ArriveNewMap without mutating World.info.initialMapSize, existing maps, or fixed/space/site sizing rules. Automatically disables unsafe presets for large hulls before takeoff, and optionally synchronizes Map Preview dimensions and request invalidation.</description>
+</ModMetaData>

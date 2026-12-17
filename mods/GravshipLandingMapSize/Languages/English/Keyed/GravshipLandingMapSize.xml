@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <WGGravshipMapSize.SettingsCategory>Gravship Landing Size</WGGravshipMapSize.SettingsCategory>
+  <WGGravshipMapSize.DefaultPresetLabel>Default landing map size preset</WGGravshipMapSize.DefaultPresetLabel>
+  <WGGravshipMapSize.SettingsDesc>Sets the initial option selected when opening the gravship "Choose where to land" screen. Changing the size on the world picker binds to that specific flight and persists across saves without modifying World.info.initialMapSize, existing maps, or non-gravship maps.</WGGravshipMapSize.SettingsDesc>
+  <WGGravshipMapSize.ShowPreviewNoteLabel>Show terrain-reference badge on Map Preview</WGGravshipMapSize.ShowPreviewNoteLabel>
+  <WGGravshipMapSize.ShowPreviewNoteTooltip>Displays the effective preview dimensions and a "terrain reference (excludes gravship clearing)" note on the Map Preview window during gravship destination selection.</WGGravshipMapSize.ShowPreviewNoteTooltip>
+
+  <WGGravshipMapSize.ButtonLabel>Map size: {0}</WGGravshipMapSize.ButtonLabel>
+  <WGGravshipMapSize.WorldDefaultShort>World default ({0}x{0})</WGGravshipMapSize.WorldDefaultShort>
+  <WGGravshipMapSize.WorldDefaultMenu>World default ({0}x{0}, {1} cells)</WGGravshipMapSize.WorldDefaultMenu>
+  <WGGravshipMapSize.WorldDefaultNoWorld>World default</WGGravshipMapSize.WorldDefaultNoWorld>
+  <WGGravshipMapSize.PresetShort>{0}x{0}</WGGravshipMapSize.PresetShort>
+  <WGGravshipMapSize.PresetMenu>{0} · {1}</WGGravshipMapSize.PresetMenu>
+  <WGGravshipMapSize.TooSmallSuffix> (hull requires >= {0}x{0})</WGGravshipMapSize.TooSmallSuffix>
+  <WGGravshipMapSize.ClampedNotice>Preferred preset was too small for this hull; adjusted to {0}x{0}.</WGGravshipMapSize.ClampedNotice>
+
+  <WGGravshipMapSize.PickerTooltip>Choose the map size generated when this gravship lands on a new ordinary surface tile.
+Current hull span: {0}x{1} (safe minimum: {2}x{2})
+
+• Applies only to newly generated ordinary surface maps; home and existing maps are untouched.
+• Space, asteroids, camps, and sites with minimum sizes keep vanilla rules.
+• Map Preview updates to the effective size as a terrain reference (excludes gravship landing area clearing).</WGGravshipMapSize.PickerTooltip>
+
+  <WGGravshipMapSize.TileStatusExisting>Selected tile: existing map ({0}x{1}, unchanged)</WGGravshipMapSize.TileStatusExisting>
+  <WGGravshipMapSize.TileStatusFixed>Selected tile: vanilla fixed/space rule ({0}x{1})</WGGravshipMapSize.TileStatusFixed>
+  <WGGravshipMapSize.TileStatusSiteRaised>Selected tile: raised by site minimum to {0}x{1}</WGGravshipMapSize.TileStatusSiteRaised>
+  <WGGravshipMapSize.TileStatusEffective>Selected tile: new map will generate at {0}x{1}</WGGravshipMapSize.TileStatusEffective>
+
+  <WGGravshipMapSize.PreviewBadge>{0}x{1} · Terrain ref (no ship clearing)</WGGravshipMapSize.PreviewBadge>
+</LanguageData>
