@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GameRoot Condition="'$(GameRoot)' == ''">A:\SteamLibrary\steamapps\common\RimWorld</GameRoot>
+    <WorkshopRoot Condition="'$(WorkshopRoot)' == ''">A:\SteamLibrary\steamapps\workshop\content\294100</WorkshopRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameRoot)\Assembly-CSharp.dll" />
+    <Reference Include="UnityStubs" HintPath="$(GameRoot)\UnityStubs.dll" />
+    <Reference Include="0Harmony" HintPath="$(WorkshopRoot)\2009463077\1.7\Assemblies\0Harmony.dll" />
+    <Reference Include="WeaponStation" HintPath="$(WorkshopRoot)\3807251471\Assemblies\WeaponStation.dll" />
+  </ItemGroup>
+</Project>

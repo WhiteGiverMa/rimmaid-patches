@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>武器基站：打包后停止运转 / Weapon Station Minified Tick Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.weaponstation.minifiedtickfix</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Vortex.WeaponStation</packageId>
+      <displayName>Weapon Station</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3807251471</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Vortex.WeaponStation</li>
+  </loadAfter>
+  <description>修复武器基站卸载打包后仍消耗电池、读档后每 tick 报 CompInternalBattery 空引用的问题。基站重新安装后照常运转。支持原版和 Combat Extended 两种基站，可中途启用或停用。
+
+Stops packed Weapon Stations from draining their batteries or throwing CompInternalBattery errors after loading a save. Installed stations run normally. Supports the standard and Combat Extended variants.</description>
+</ModMetaData>
