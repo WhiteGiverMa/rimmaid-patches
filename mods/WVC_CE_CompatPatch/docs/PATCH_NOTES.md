@@ -34,11 +34,11 @@
 
 ## 修复（v1.1.0）
 
-| 版本 | 策略 | 覆盖范围 |
-|---|---|---|
-| v1.0.0 | 精准拦截 WVC 的 `TryFindNearbyMechSelfShutdownSpot` | ❌ 只有 WVC |
-| **v1.1.0** | **全局 Prefix 拦截 `GenRadial.RadialCellsAround`** | ✅ 原版 + WVC + 所有 mod（走 `RadialCellsAround` 的） |
-| **v1.2.0** | **补 CE 上游：`Log.Error` → `Log.Warning`** | ✅ 所有路径（包括直接调用 `NumCellsInRadius` 的，如 `CompPolluteOverTime`） |
+| 版本       | 策略                                                | 覆盖范围                                                                    |
+| ---------- | --------------------------------------------------- | --------------------------------------------------------------------------- |
+| v1.0.0     | 精准拦截 WVC 的 `TryFindNearbyMechSelfShutdownSpot` | ❌ 只有 WVC                                                                 |
+| **v1.1.0** | **全局 Prefix 拦截 `GenRadial.RadialCellsAround`**  | ✅ 原版 + WVC + 所有 mod（走 `RadialCellsAround` 的）                       |
+| **v1.2.0** | **补 CE 上游：`Log.Error` → `Log.Warning`**         | ✅ 所有路径（包括直接调用 `NumCellsInRadius` 的，如 `CompPolluteOverTime`） |
 
 v1.1.0 用一个 Harmony Prefix 直接 patch `GenRadial.RadialCellsAround(IntVec3, float, bool)`，将 radius 参数 cap 到 118。一刀截流，所有调用方都不需要单独 patch。
 
@@ -59,10 +59,10 @@ CE 的 `NumCellsInRadius(119)` 仍返回 44469 个格子——118 范围内完�
 
 ## 上游 PR
 
-| PR | 仓库 | 改动 |
-|---|---|---|
-| [#6](https://github.com/WVCSergkart/MoreMechanoidsWorkModes/pull/6) | WVC Work Modes | 搜索半径 `Math.Min(MaxRadialPatternRadius - 1f, 118f)` |
-| [#4645](https://github.com/CombatExtended-Continued/CombatExtended/pull/4645) | Combat Extended | `Log.Error` → `Log.Warning` |
+| PR                                                                            | 仓库            | 改动                                                   |
+| ----------------------------------------------------------------------------- | --------------- | ------------------------------------------------------ |
+| [#6](https://github.com/WVCSergkart/MoreMechanoidsWorkModes/pull/6)           | WVC Work Modes  | 搜索半径 `Math.Min(MaxRadialPatternRadius - 1f, 118f)` |
+| [#4645](https://github.com/CombatExtended-Continued/CombatExtended/pull/4645) | Combat Extended | `Log.Error` → `Log.Warning`                            |
 
 ---
 

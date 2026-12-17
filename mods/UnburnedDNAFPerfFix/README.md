@@ -18,16 +18,16 @@ The whole assembly was inspected: the wait prefix, flammability worker, both vac
 
 源文件与实际 DLL 全部核对；真实 `HarmonyInit` 在离线宿主执行，其产生的原始/补丁后 IL 已导出。结果不是“所有 transpiler 都坏了”：
 
-| Patch | Actual 1.7 result / 实测结果 |
-|---|---|
-| `Fire.SpawnSetup` / `DeSpawn` | Signatures still match. Loading uses `Map` load initialization → `GenSpawn.Spawn(..., respawningAfterLoad: true)` → `Fire.SpawnSetup`. **读档并非必然漏计火。** Raw `firecount += amount` is not idempotent; an unmatched remove reproduces −1. Parent changes and multiple fires in one cell also defeat a simple bool/count pair. |
-| `PersistentDangerSource.ComputeAll` | Local **0** is still the cell index. The transpiler runs and records fire-only danger, but ignores `TerrainDef.dangerous`. |
-| `PersistentDangerSource.UpdateIncrementally` | Local **2** is still the cell index. Branches execute correctly, but “fire-only” state can remain stale when no dangerous thing is encountered. |
-| `PathGrid.CalculatedCostAt` | Local **0** remains the cost accumulator; the `ldc.i4.s 9` loop anchor still matches. Early impassable returns never clear a previously recorded fire delta. A single shared fire-cost array also loses provenance between pathing contexts. |
-| `PathFinder.ParameterizePathJob` | Arguments **1/2/4/6/7** are still job/grid request/unique state/scheduled grid/request; the first `AsReadOnly` still selects the path grid. However, upstream emits **`ldarga` for already-byref arguments 1 and 2**, passing an extra level of indirection. The tested path executes because upstream currently does not read those two arguments; this is a latent invalid forwarding defect, not a reproduced crash. |
-| `ProcessIgnoreFire` | Calls Flammability before checking ground fires. Zero-fire reproduction: one stat lookup per eligible request. |
-| `GridRemoveFireCost` | A 325×325 map incurs 105,625 managed iterations on rebuild. `prevGrid.Equals` compares buffer identity, not contents. 1.7 recycles `GridJobOutput` and `PathGridJob.Execute` writes the same buffer again: reproduced stale cost **13 instead of new wall cost 10000**. One shared output can also be overwritten while another path job is reading it. |
-| Native allocations | Constructor allocates **422,500 + 4 bytes** with `Allocator.Persistent`. First use overwrites `prevGrid` with a borrowed vanilla array, losing its original allocation. `Map.Dispose` leaves `cachedGrid` allocated because the component is not `IDisposable`. |
+| Patch                                        | Actual 1.7 result / 实测结果                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Fire.SpawnSetup` / `DeSpawn`                | Signatures still match. Loading uses `Map` load initialization → `GenSpawn.Spawn(..., respawningAfterLoad: true)` → `Fire.SpawnSetup`. **读档并非必然漏计火。** Raw `firecount += amount` is not idempotent; an unmatched remove reproduces −1. Parent changes and multiple fires in one cell also defeat a simple bool/count pair.                                                                                     |
+| `PersistentDangerSource.ComputeAll`          | Local **0** is still the cell index. The transpiler runs and records fire-only danger, but ignores `TerrainDef.dangerous`.                                                                                                                                                                                                                                                                                              |
+| `PersistentDangerSource.UpdateIncrementally` | Local **2** is still the cell index. Branches execute correctly, but “fire-only” state can remain stale when no dangerous thing is encountered.                                                                                                                                                                                                                                                                         |
+| `PathGrid.CalculatedCostAt`                  | Local **0** remains the cost accumulator; the `ldc.i4.s 9` loop anchor still matches. Early impassable returns never clear a previously recorded fire delta. A single shared fire-cost array also loses provenance between pathing contexts.                                                                                                                                                                            |
+| `PathFinder.ParameterizePathJob`             | Arguments **1/2/4/6/7** are still job/grid request/unique state/scheduled grid/request; the first `AsReadOnly` still selects the path grid. However, upstream emits **`ldarga` for already-byref arguments 1 and 2**, passing an extra level of indirection. The tested path executes because upstream currently does not read those two arguments; this is a latent invalid forwarding defect, not a reproduced crash. |
+| `ProcessIgnoreFire`                          | Calls Flammability before checking ground fires. Zero-fire reproduction: one stat lookup per eligible request.                                                                                                                                                                                                                                                                                                          |
+| `GridRemoveFireCost`                         | A 325×325 map incurs 105,625 managed iterations on rebuild. `prevGrid.Equals` compares buffer identity, not contents. 1.7 recycles `GridJobOutput` and `PathGridJob.Execute` writes the same buffer again: reproduced stale cost **13 instead of new wall cost 10000**. One shared output can also be overwritten while another path job is reading it.                                                                 |
+| Native allocations                           | Constructor allocates **422,500 + 4 bytes** with `Allocator.Persistent`. First use overwrites `prevGrid` with a borrowed vanilla array, losing its original allocation. `Map.Dispose` leaves `cachedGrid` allocated because the component is not `IDisposable`.                                                                                                                                                         |
 
 `FindPath_Patch`, `PathFinderMapData_Patch` contain no active patches; `Mine_Patch` is commented out. `RemoveFireCostJob` exists but is not scheduled. Dormant float-menu/path helper transpilers in `HarmonyPrivate_Patch` are not installed by `HarmonyInit`.
 
@@ -51,15 +51,15 @@ Release `net10.0`, `TreatWarningsAsErrors=true`: **0 warnings / 0 errors**. Four
 
 The harness uses the real installed game DLL through the config-safe `DMSEWorldPerfFix/Validation/bin/Release/net10.0/bound/Assembly-CSharp.dll`. It compares all method IL in the eight audited game classes against the installed DLL. QA copies of both Workshop DLLs only redirect Unity assembly references to the installation's `UnityStubs`; upstream method IL is unchanged. It executes real `HarmonyInit`, `CheckForAutoAttack`, `CalculatedCostAt`, both danger methods, `PathGridJob.Execute`, emitted `ParameterizePathJob` and `Map.Dispose`. Headless leaf hooks supply work eligibility, awake state, fixed Flammability, attack/beat outputs and ranged selection, and skip graphics invalidation. Rendering-startup warnings in these logs come from the headless fixture.
 
-| Reproduction / regression | RED → GREEN |
-|---|---|
-| 333 pawns, 82 crowded chickens, 20 rounds, no fires | **59,940 → 0** `GetThingList` calls |
-| Same workload, localized distant fire | **59,940 → 0** calls |
-| Zero-fire path request | **1 → 0** Flammability reads |
-| Unmatched ground-fire removal | **−1 → 0** |
-| Recycled output with new wall | **13 → 10000** |
-| One fire on 105,625-cell map | native copy + **9** sparse cell adjustments |
-| Native buffers after teardown | leaked upstream allocation → **0 live adjusted buffers** |
+| Reproduction / regression                           | RED → GREEN                                              |
+| --------------------------------------------------- | -------------------------------------------------------- |
+| 333 pawns, 82 crowded chickens, 20 rounds, no fires | **59,940 → 0** `GetThingList` calls                      |
+| Same workload, localized distant fire               | **59,940 → 0** calls                                     |
+| Zero-fire path request                              | **1 → 0** Flammability reads                             |
+| Unmatched ground-fire removal                       | **−1 → 0**                                               |
+| Recycled output with new wall                       | **13 → 10000**                                           |
+| One fire on 105,625-cell map                        | native copy + **9** sparse cell adjustments              |
+| Native buffers after teardown                       | leaked upstream allocation → **0 live adjusted buffers** |
 
 Also covers active threats far away, same-tick target movement, mental-state/hostile-to-all targets absent from faction cache, attachments, duplicate callbacks, multiple fires per cell, exact fire/melee priority, ranged gating, 200 seeded differential-selection cases, 10,000 parallel sealed reads, apparel invalidation/expiry, pawn garbage collection, mixed hazards, darkness, water and independent tuned grids.
 
@@ -67,11 +67,11 @@ Also covers active threats far away, same-tick target movement, mental-state/hos
 
 Audited inputs (SHA256):
 
-| Assembly | SHA256 |
-|---|---|
-| RimWorld 1.7 `Assembly-CSharp.dll` | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
+| Assembly                            | SHA256                                                             |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| RimWorld 1.7 `Assembly-CSharp.dll`  | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
 | Unburned `FireIsNotMyNightmare.dll` | `304BCD4D07348107024545264D52467CB991CC58B5DE576C7078F3E612D3D4BB` |
-| DNAF 1.6 `DoNotAvoidFire.dll` | `0DFAA06B1F74EE2AB3B7E3D7490E1D67D766104F16FD45AEF773B0CA1744E516` |
+| DNAF 1.6 `DoNotAvoidFire.dll`       | `0DFAA06B1F74EE2AB3B7E3D7490E1D67D766104F16FD45AEF773B0CA1744E516` |
 
 游戏或任一上游 DLL 哈希变化后重新运行验证，重点检查待命选择逻辑、路径生产/回收边界和 IL 锚点。若上游已具备对应的空间筛选、弱引用并发缓存与按生成批次管理的稀疏路径输出，即可退役本补丁。启动日志：`[UnburnedDNAFPerfFix] 1.0.0 installed; DNAF=True/False`。此目录可独立部署；只复制 `About/`、`LoadFolders.xml`、`1.7/Assemblies/` 和本 README。
 

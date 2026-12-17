@@ -9,6 +9,7 @@ Combat Extended 子 mod — 子弹穿过敌人继续飞行。
 所有无终端载荷的普通锐伤子弹在穿透 Pawn 的护甲后都会自动判断是否继续飞行，不需要逐弹种配置。过穿后 CE 按剩余速度继续计算伤害和穿深。
 
 **行为模型：**
+
 - 仅处理 `BulletCE + BallisticsTrajectoryWorker/LerpedTrajectoryWorker + Sharp` 的 Pawn 命中。
 - 完全偏转、护盾吸收、锐伤转钝伤、overhead 弹丸和带终端载荷的弹丸不会过穿。
 - 终端载荷是会在命中点消耗或分解弹头的效果：爆炸半径、爆炸组件和破片组件均在首次碰撞正常结算。

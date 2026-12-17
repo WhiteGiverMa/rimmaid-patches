@@ -37,7 +37,7 @@ CE 的 `GetCollisionBodyFactors` 通过 `RacePropertiesExtensionCE.bodyShape` �
   1. Pawn 非站立或已倒地（CE 唯一会读取 bodyShape 的情形）；
   2. `def` 上没有已定义的 `bodyShape`；
   3. 没有已注册的兼容回调（如 VehiclesCompat）会接管它的系数。
-  站立 Pawn、已定义 bodyShape 的 Pawn、以及回调接管的 Pawn 一律交回 CE 原方法，行为与未装本补丁一致。
+     站立 Pawn、已定义 bodyShape 的 Pawn、以及回调接管的 Pawn 一律交回 CE 原方法，行为与未装本补丁一致。
 - Prefix 通过动态反射调用 `CombatExtended.Compatibility.Patches.GetCollisionBodyFactors` 判定回调归属，不对 Vehicle Framework 程序集产生编译或运行时硬依赖；老 CE 若没有该 API 则退回纯 bodyShape 判定。
 - **XML Patch**：为 DMS Legion 15 个机械体补充 `<bodyShape>Humanoid</bodyShape>`（不变）。
 
@@ -101,10 +101,12 @@ pwsh -File Validation/validate.ps1 -PatchDll Assemblies/BugFix_CE_BodyShapeFallb
 ## 向上游报告
 
 ### CE 侧
+
 - GitHub: https://github.com/CombatExtended-Continued/CombatExtended
 - Bug #1: 建议 `GetCollisionBodyFactors` 在 bodyShape 为 null 时跳过 ErrorOnce 并保留基线系数（Invalid 形状的数学本来就是 1:1 恒等）
 - Bug #2: 建议 `TryPenetrateArmor` 对非护甲物品（武器）跳过护甲三维检查
 
 ### DMS 侧（Bug #1）
+
 - QQ 群: 1040461987（AOBA）
 - DMS Legion CE patch 漏了 15 个中型机械体的 `bodyShape`

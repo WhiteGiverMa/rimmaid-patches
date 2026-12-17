@@ -15,11 +15,11 @@ Tried to use variable "questRewardMultiplier" in a math expression but it doesn'
 
 WRMegaCorp 的三个任务脚本引用了 `$questRewardMultiplier`，但没有任何 `QuestNode_Set` 在第一次使用前初始化它：
 
-| Def | 使用点 |
-|---|---|
-| `WRMC_MeatOrder` | `rewardValue` 的数学表达式直接乘该变量 |
-| `WRMC_DepositExploitation` | `QuestNode_Multiply` 的 `value2` |
-| `WRMC_ProjectLiquidation` | `QuestNode_Multiply` 的 `value2` |
+| Def                        | 使用点                                 |
+| -------------------------- | -------------------------------------- |
+| `WRMC_MeatOrder`           | `rewardValue` 的数学表达式直接乘该变量 |
+| `WRMC_DepositExploitation` | `QuestNode_Multiply` 的 `value2`       |
+| `WRMC_ProjectLiquidation`  | `QuestNode_Multiply` 的 `value2`       |
 
 `SlateRef.TryGetConvertedValue` 在数学表达式里遇到缺失变量时按 **0** 处理（`RegexMatchEvaluatorConcatenateZeroIfEmpty` 返回 `"0"`）。所以这不只是一条红字：三个任务的 `rewardValue` 都会变成 0。`WRMC_MeatOrder` 的 `QuestNode_GiveRewards` 还设置了 `useDifficultyFactor="false"`，完全依赖这个倍率。
 

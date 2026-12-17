@@ -27,18 +27,18 @@ RimWorld 1.7 / Biotech。选中一名机械师殖民者，右键己方 DMS 机�
 
 白名单：
 
-| 系列 | packageId |
-|---|---|
-| DMS 2 核心 | `aoba.deadmanswitch.core` |
-| 古代军团 | `aoba.deadmanswitch.ancientcorps` |
-| 合成人形 | `aoba.deadmanswitch.synthetic` |
-| 远征 | `aoba.deadmanswitch.expedition` |
-| Taktikmagier | `aoba.deadmanswitch.taktikmagier` |
+| 系列          | packageId                          |
+| ------------- | ---------------------------------- |
+| DMS 2 核心    | `aoba.deadmanswitch.core`          |
+| 古代军团      | `aoba.deadmanswitch.ancientcorps`  |
+| 合成人形      | `aoba.deadmanswitch.synthetic`     |
+| 远征          | `aoba.deadmanswitch.expedition`    |
+| Taktikmagier  | `aoba.deadmanswitch.taktikmagier`  |
 | MobileDragoon | `aoba.deadmanswitch.mobiledragoon` |
-| Motorized | `aoba.deadmanswitch.motorized` |
-| 军团 | `srxf.deadmanswitch.legion` |
-| Tri-Tech | `dms.tritech` |
-| 第十四战斗群 | `dms.xivbattlegroup` |
+| Motorized     | `aoba.deadmanswitch.motorized`     |
+| 军团          | `srxf.deadmanswitch.legion`        |
+| Tri-Tech      | `dms.tritech`                      |
+| 第十四战斗群  | `dms.xivbattlegroup`               |
 
 原版、非白名单模组，以及并非机械体的车辆、驾驶员、装备不受影响。这里只界定本功能范围，不保证所有分支自身与 1.7 兼容，也不为它们迁移程序集。
 
@@ -76,10 +76,10 @@ v1.1.6 新增真实 `DescriptionEntry(Thing)` 工厂回归：补丁前精确复�
 
 验证基线：RimWorld `1.7.4995 rev309`，当前安装的 FFF 1.7 DLL。
 
-| 文件 | SHA-256 |
-|---|---|
-| 发布 `DMSMechStorage.dll` | `797fff30b8752cb52d6fe4849de71e64b8a588cba6ea96efd7b4355cb5c215d2` |
-| FFF `Fortified.dll` | `736fc4aa001dddf23c4f5fe0e4d30f6d4a62c7a16a8a27553a39b71c8100c9ed` |
+| 文件                       | SHA-256                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| 发布 `DMSMechStorage.dll`  | `797fff30b8752cb52d6fe4849de71e64b8a588cba6ea96efd7b4355cb5c215d2` |
+| FFF `Fortified.dll`        | `736fc4aa001dddf23c4f5fe0e4d30f6d4a62c7a16a8a27553a39b71c8100c9ed` |
 | 游戏 `Assembly-CSharp.dll` | `56399b6144d9f1695f9c53d054dc82972f7ab35e68d1a19a7129f2f5860ccd21` |
 
 运行 `pwsh -File Validation/validate.ps1`，可通过 `-GameRoot`、`-WorkshopRoot`、`-QaRoot`、`-ModPath` 指定位置。发布构建：`dotnet build Source/DMSMechStorage.csproj -c Release`，不会自动部署。

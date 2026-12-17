@@ -16,29 +16,29 @@ An independent runtime-only Harmony sidecar for the audited RimIOT baseline. It 
 
 ## 修复范围 / Fix matrix
 
-| 子系统 | 已核验的 RimIOT 目标 | 处理方式 |
-|---|---|---|
-| 仓储搜索 | `Patch_StoreUtility_TryFindBest` 的 Prefix/Postfix；`Patch_StoreUtility_TryFindBestCellFor` 的 Prefix/Postfix | 对两个 `StoreUtility` 原方法执行四次**精确方法级** unpatch。恢复 vanilla + ASF + StorageRefillHysteresis 搜索，不再让 `summary.isFull` 隐藏满格但半满的堆叠。绝不对 `CN.RimIOT` 使用 `UnpatchAll`。 |
-| 终端存放 | `Patch_TryDropCarriedThing_Deposit_NoCount.Prefix`、`..._Count.Prefix` | 精确撤除两个 Prefix；在两个 `TryDropCarriedThing` 重载上安装细守卫。只处理带接口标记、`Direct`、`dropLoc == targetB.Cell` 的存放，排除 `DoBill`、染色、原子燃料/炮台、`ToCellNonStorage` 和 `JobDriver_HaulToContainer`。验证供电、相邻、同网络、目标启用、原版存储有效、无静态火、未禁用后，交还 vanilla 完整参数与 `placedAction`。失败或部分放置不把余量丢到脚下。 |
-| 远程取料 | `Patch_TryStartCarry.Prefix`、`Patch_TryStartCarry_NetworkGeneric.Prefix` | 精确撤除两个 Prefix；仅在原两种网络取料场景安装守卫。先拒绝不兼容已持堆叠、不可接收容器、无效数量，再交还 vanilla `TryStartCarry`，保留 split/add、`reserve`、选择及资源更新。取料时清除 HaulToCell 的接口 `targetC`，避免网络外目的地被重定向回终端。 |
-| 搬运重定向 | `Patch_StartPath_NetworkItemRedirect.TryRedirectCarryToInterface` | 仅允许 `HaulToCell + ToCellStorage`（含 merge workgiver）与 PUAH `UnloadYourHauledInventory`（`HaulMode.Undefined`）。不覆盖任何已有 `targetC`；要求 `dest.Cell == targetB.Cell` 且 B 为有效格子而非 Thing。保护 `DoBill` 等任务。 |
-| 货架同步 | `MapComponent_NetworkManager.OnItemAdded`、`ThingGrid.RegisterInCell` / `DeregisterInCell` | 用干净 Prefix 替代 `OnItemAdded`，保留 `AddToIndex`、`OnContainerItemDelta` 与 rebalance predicate，删除无效的 `StoreUtility.IsInValidBestStorage` 搜索。为 RimIOT 原补丁排除的 `Building_Storage`（含 ASF 风格子类）补上实时注册/注销同步。 |
-| 仓储组 | `StorageSettings.Priority` setter | `StorageGroup` 优先级变化时按网络引用去重，每个受影响网络仅调用一次 `OnStorageSettingsChanged`，更新 `MaxPriority`、摘要与 rebalance。 |
-| 区域变化 | `Zone_Stockpile.AddCell` / `RemoveCell` | 普通格子刷新 `ContainerSummary` 并将 item index 标脏；格子含 `InputConnector` 时调用 `NotifyTopologyChanged`，覆盖扩展和移除连接器的两条路径。 |
-| 后台搬运保护 | `StorageNetwork.DequeueForRebalance` | 若出队物品已被玩家阵营预留，返回 `null`，避免 `TickRebalance` 传送正在搬运/制作/使用的物品；未预留物品行为不变。 |
+| 子系统       | 已核验的 RimIOT 目标                                                                                          | 处理方式                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 仓储搜索     | `Patch_StoreUtility_TryFindBest` 的 Prefix/Postfix；`Patch_StoreUtility_TryFindBestCellFor` 的 Prefix/Postfix | 对两个 `StoreUtility` 原方法执行四次**精确方法级** unpatch。恢复 vanilla + ASF + StorageRefillHysteresis 搜索，不再让 `summary.isFull` 隐藏满格但半满的堆叠。绝不对 `CN.RimIOT` 使用 `UnpatchAll`。                                                                                                                                                                   |
+| 终端存放     | `Patch_TryDropCarriedThing_Deposit_NoCount.Prefix`、`..._Count.Prefix`                                        | 精确撤除两个 Prefix；在两个 `TryDropCarriedThing` 重载上安装细守卫。只处理带接口标记、`Direct`、`dropLoc == targetB.Cell` 的存放，排除 `DoBill`、染色、原子燃料/炮台、`ToCellNonStorage` 和 `JobDriver_HaulToContainer`。验证供电、相邻、同网络、目标启用、原版存储有效、无静态火、未禁用后，交还 vanilla 完整参数与 `placedAction`。失败或部分放置不把余量丢到脚下。 |
+| 远程取料     | `Patch_TryStartCarry.Prefix`、`Patch_TryStartCarry_NetworkGeneric.Prefix`                                     | 精确撤除两个 Prefix；仅在原两种网络取料场景安装守卫。先拒绝不兼容已持堆叠、不可接收容器、无效数量，再交还 vanilla `TryStartCarry`，保留 split/add、`reserve`、选择及资源更新。取料时清除 HaulToCell 的接口 `targetC`，避免网络外目的地被重定向回终端。                                                                                                                |
+| 搬运重定向   | `Patch_StartPath_NetworkItemRedirect.TryRedirectCarryToInterface`                                             | 仅允许 `HaulToCell + ToCellStorage`（含 merge workgiver）与 PUAH `UnloadYourHauledInventory`（`HaulMode.Undefined`）。不覆盖任何已有 `targetC`；要求 `dest.Cell == targetB.Cell` 且 B 为有效格子而非 Thing。保护 `DoBill` 等任务。                                                                                                                                    |
+| 货架同步     | `MapComponent_NetworkManager.OnItemAdded`、`ThingGrid.RegisterInCell` / `DeregisterInCell`                    | 用干净 Prefix 替代 `OnItemAdded`，保留 `AddToIndex`、`OnContainerItemDelta` 与 rebalance predicate，删除无效的 `StoreUtility.IsInValidBestStorage` 搜索。为 RimIOT 原补丁排除的 `Building_Storage`（含 ASF 风格子类）补上实时注册/注销同步。                                                                                                                          |
+| 仓储组       | `StorageSettings.Priority` setter                                                                             | `StorageGroup` 优先级变化时按网络引用去重，每个受影响网络仅调用一次 `OnStorageSettingsChanged`，更新 `MaxPriority`、摘要与 rebalance。                                                                                                                                                                                                                                |
+| 区域变化     | `Zone_Stockpile.AddCell` / `RemoveCell`                                                                       | 普通格子刷新 `ContainerSummary` 并将 item index 标脏；格子含 `InputConnector` 时调用 `NotifyTopologyChanged`，覆盖扩展和移除连接器的两条路径。                                                                                                                                                                                                                        |
+| 后台搬运保护 | `StorageNetwork.DequeueForRebalance`                                                                          | 若出队物品已被玩家阵营预留，返回 `null`，避免 `TickRebalance` 传送正在搬运/制作/使用的物品；未预留物品行为不变。                                                                                                                                                                                                                                                      |
 
 共执行 **8 个精确 upstream unpatch**，在 **11 个目标方法**上安装 sidecar 守卫。
 
 ## 上游哈希哨兵 / Upstream sentinel
 
-| 文件 | 审计 SHA-256 |
-|---|---|
+| 文件                                            | 审计 SHA-256                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
 | RimWorld `Assembly-CSharp.dll` 1.7.5021 rev1365 | `2cb3c7a43d312f988864d2e8fc17a4e998764bf5fabc67d4c30c8a894c0d9cd9` |
-| `UnityStubs.dll` | `773e05ef86d20b1c34ab11489fd16a73cc7c188be32fe9dbb1e03cf2fcd52d3a` |
-| Harmony 1.7 `0Harmony.dll` | `7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5` |
-| RimIOT 1.6 `RimIOT.dll` | `6194d744f0d89f08d777134160422cbf6e4332bd45361b6bcc3c6c7521d3ffe6` |
-| `RimIOT.Compat.ASF.dll` | `74c052ec2823aaa517b170691610b639b0a70614907a6c7585b19490a3a498eb` |
-| `AdaptiveStorageFramework.dll` | `28daa37ade4144cad2b7669edfda2201f9c0e8e99d4639853131e066026935b9` |
+| `UnityStubs.dll`                                | `773e05ef86d20b1c34ab11489fd16a73cc7c188be32fe9dbb1e03cf2fcd52d3a` |
+| Harmony 1.7 `0Harmony.dll`                      | `7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5` |
+| RimIOT 1.6 `RimIOT.dll`                         | `6194d744f0d89f08d777134160422cbf6e4332bd45361b6bcc3c6c7521d3ffe6` |
+| `RimIOT.Compat.ASF.dll`                         | `74c052ec2823aaa517b170691610b639b0a70614907a6c7585b19490a3a498eb` |
+| `AdaptiveStorageFramework.dll`                  | `28daa37ade4144cad2b7669edfda2201f9c0e8e99d4639853131e066026935b9` |
 
 核心 DLL 哈希不匹配时记录 Warning 并**完全停用**：不 unpatch、不安装任何 sidecar 补丁。全部目标方法、委托和已安装的 upstream patch 在任何 Harmony 变更前预检；签名或安装关系漂移时拒绝应用。ASF compat 哈希只作信息警告，因为本 sidecar 不修改该程序集。
 

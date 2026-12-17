@@ -44,11 +44,11 @@
 
 离线对比（96 个无关 Verb：小人步枪、近战、普通炮塔，6 万次 `VerbTick` + `BurstShotCount`，三轮取最快；两组共用同一套 Harmony 跳板与原版方法体，只替换补丁方法体）：
 
-| 项 | 结果 |
-|---|---|
-| `1.0.0` 方法体 | 每次调用 1 次表查找，13.6–14.5 ns/call |
-| `1.1.0` 方法体 | 0 次表查找、0 个新状态、0 B 分配，8.2–8.7 ns/call（约 −36%~−43%） |
-| 空补丁体下限 | 约 4–7 ns/call（随机器负载波动），即剩余部分主要是 Harmony 跳板与原版 `VerbTick`/`BurstShotCount` 本身 |
+| 项             | 结果                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `1.0.0` 方法体 | 每次调用 1 次表查找，13.6–14.5 ns/call                                                                 |
+| `1.1.0` 方法体 | 0 次表查找、0 个新状态、0 B 分配，8.2–8.7 ns/call（约 −36%~−43%）                                      |
+| 空补丁体下限   | 约 4–7 ns/call（随机器负载波动），即剩余部分主要是 Harmony 跳板与原版 `VerbTick`/`BurstShotCount` 本身 |
 
 按 DPA 报告中约 10,000 次 `VerbTick`/帧估算，被删掉的查表约合 `0.06 ms/frame`。DPA 对热补丁方法的每次调用都会计时，其自身插桩开销也计入该行；若 1.1.0 复测仍有非零值，剩余部分是 Harmony 跳板而不是本补丁的表操作。要彻底消掉这一行只能不再补丁 `VerbTick`（改用 `Verb.Reset` 等状态迁移信号），本版没有这么做：`Verb.state` 是公开字段，子类可以直接改写，漏一次就会把锁定值留到下一轮。
 
@@ -91,15 +91,15 @@ pwsh -File Validation/validate.ps1 -PatchPath path/to/deployed/WeaponStationFire
 
 第三方 ModExtension（例如 GTek 的 `GTekFunctions.GunDrawExtension`、`MuzzleFlash.MuzzleFlashProps`）在沙盒里没有对应程序集，验证程序会显式剔除这些节点并在日志里列出；它们只影响绘制，不参与本补丁的任何数值。
 
-| 层次 | 本轮覆盖 |
-|---|---|
-| 全真 | XML PatchOperation、基站/枪 Def 解析、真实 Harmony 3 注册与幂等、StatWorker/精度曲线/装备偏移、VFM 参数及 profile、基站预热/冷却 getter、模式 gizmo 的 action、模式与自动开关的 Scribe 文件往返、真实基站检查栏文本及 StatsReport prefix/finalizer 临时换 Def 期间的数值 |
-| 全真调用链 | 首轮 `TryStartShootSomething` 经过强制目标或寻敌分支，自动选模后进入真实 `TryStartCastOn → WarmupComplete`；覆盖立即连射与常规预热。真实 burst getter/状态/清理和单发、一次性排除均参与 |
-| 全真热路径（1.1.0 新增） | 96 个非基站 Verb（小人步枪/近战、原版炮塔）各 6 万次 `VerbTick` + `BurstShotCount`：真实补丁跳板下 0 次 `ConditionalWeakTable` 查找、0 个新状态、0 B 分配；把 `1.0.0` 方法体换进同一套跳板做 RED 对照（每次调用 1 次查找），并测空补丁体作为开销下限 |
-| 全真调用路径（1.1.0 新增） | 用 Mono.Cecil 读取实际发布 DLL 的 IL：只有 `CleanupBurst`/`BurstCount`/`LockBurst` 引用 burst 表，且每个引用点之前都先有 `isinst Building_WeaponStation` 与读取 `activeBurstLocks` 的 `Volatile.Read` |
-| 全真计数器（1.1.0 新增） | `ActiveBurstLocks` 在锁定/空闲 `VerbTick` 上 0↔1 正确迁移；连射途中被丢弃的 Verb 经终结器把计数放回 0；无锁时空闲基站不产生任何表查找 |
-| 测试替身 | QA 专用副本只重绑 Unity 引用，禁用真实配置与静态贴图/材质初始化；只种本题 StatDef，DLC 条件节点不加载；枪的弹丸引用用测试 Def。目标可命中判定、寻敌结果、最终发射/FX 和战斗日志为边界替身；操作员属性值隔离，操作员转接和 1.2 倍加成使用上游真实代码 |
-| 离线驱动未覆盖 | 游戏窗口绘制、鼠标命中、弹丸飞行/伤害、完整地图 AI、完整旧档加载、DPA 的实际采样。用户游戏验证结论见上方，离线驱动本身不覆盖这些使用面 |
+| 层次                       | 本轮覆盖                                                                                                                                                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 全真                       | XML PatchOperation、基站/枪 Def 解析、真实 Harmony 3 注册与幂等、StatWorker/精度曲线/装备偏移、VFM 参数及 profile、基站预热/冷却 getter、模式 gizmo 的 action、模式与自动开关的 Scribe 文件往返、真实基站检查栏文本及 StatsReport prefix/finalizer 临时换 Def 期间的数值 |
+| 全真调用链                 | 首轮 `TryStartShootSomething` 经过强制目标或寻敌分支，自动选模后进入真实 `TryStartCastOn → WarmupComplete`；覆盖立即连射与常规预热。真实 burst getter/状态/清理和单发、一次性排除均参与                                                                                  |
+| 全真热路径（1.1.0 新增）   | 96 个非基站 Verb（小人步枪/近战、原版炮塔）各 6 万次 `VerbTick` + `BurstShotCount`：真实补丁跳板下 0 次 `ConditionalWeakTable` 查找、0 个新状态、0 B 分配；把 `1.0.0` 方法体换进同一套跳板做 RED 对照（每次调用 1 次查找），并测空补丁体作为开销下限                     |
+| 全真调用路径（1.1.0 新增） | 用 Mono.Cecil 读取实际发布 DLL 的 IL：只有 `CleanupBurst`/`BurstCount`/`LockBurst` 引用 burst 表，且每个引用点之前都先有 `isinst Building_WeaponStation` 与读取 `activeBurstLocks` 的 `Volatile.Read`                                                                    |
+| 全真计数器（1.1.0 新增）   | `ActiveBurstLocks` 在锁定/空闲 `VerbTick` 上 0↔1 正确迁移；连射途中被丢弃的 Verb 经终结器把计数放回 0；无锁时空闲基站不产生任何表查找                                                                                                                                    |
+| 测试替身                   | QA 专用副本只重绑 Unity 引用，禁用真实配置与静态贴图/材质初始化；只种本题 StatDef，DLC 条件节点不加载；枪的弹丸引用用测试 Def。目标可命中判定、寻敌结果、最终发射/FX 和战斗日志为边界替身；操作员属性值隔离，操作员转接和 1.2 倍加成使用上游真实代码                     |
+| 离线驱动未覆盖             | 游戏窗口绘制、鼠标命中、弹丸飞行/伤害、完整地图 AI、完整旧档加载、DPA 的实际采样。用户游戏验证结论见上方，离线驱动本身不覆盖这些使用面                                                                                                                                   |
 
 负向覆盖包括空基站、两个基站模式互不影响、换枪后属性即时变化、空/有人操作的武器支架不改、NPC 禁用模式时连自定义 Default 倍率也不应用、CE 启用时补丁与组件回调均不生效。
 

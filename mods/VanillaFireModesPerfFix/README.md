@@ -32,12 +32,12 @@ Dubs Performance Analyzer reports **0.327 ms/frame** for `Vanilla Fire Modes` on
 
 整个 DLL 里只有两个打了 Harmony 补丁的类：
 
-| 类 | 目标 | 类型 |
-|---|---|---|
-| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.LockCount` | `Verse.Verb.WarmupComplete` | Prefix |
-| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.BurstShotCountPostFix` | `Verse.Verb.get_BurstShotCount`（`MethodType.Getter`） | Postfix |
-| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.Postfix_Cleanup` | `Verse.Verb.VerbTick` | Postfix |
-| `VFM_VanillaFireModes.Patches.Patch_TryStartCastOn.Prefix` | `Verb.TryStartCastOn(6 args)` | Prefix（**本补丁不动它**） |
+| 类                                                                        | 目标                                                   | 类型                       |
+| ------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
+| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.LockCount`             | `Verse.Verb.WarmupComplete`                            | Prefix                     |
+| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.BurstShotCountPostFix` | `Verse.Verb.get_BurstShotCount`（`MethodType.Getter`） | Postfix                    |
+| `VFM_VanillaFireModes.Patches.Patch_BurstShotCount.Postfix_Cleanup`       | `Verse.Verb.VerbTick`                                  | Postfix                    |
+| `VFM_VanillaFireModes.Patches.Patch_TryStartCastOn.Prefix`                | `Verb.TryStartCastOn(6 args)`                          | Prefix（**本补丁不动它**） |
 
 存储是一个按 Verb 弱键的 `ConditionalWeakTable`：
 
@@ -110,7 +110,7 @@ TryCastNextBurstShot();
 
 所以「冻结值」必须覆盖两个时刻：**预热体内部的那一次读取**（此时 `state` 还是 `Idle`），以及**整个连发期间**（`state == Bursting`）。VFM 用「`IsValid` 标志 + 每 tick 清理」来表达这件事；清理本身就成了 3.1 的开销。
 
-The vanilla order is `burstShotsLeft = ShotsPerBurst` (which reads the getter) **before** `state = VerbState.Bursting`. The frozen value therefore has to cover the read inside the warm-up body (state still `Idle`) *and* the whole burst (`state == Bursting`). VFM expresses that with an `IsValid` flag plus a per-tick sweep, and the sweep is exactly the cost in 3.1.
+The vanilla order is `burstShotsLeft = ShotsPerBurst` (which reads the getter) **before** `state = VerbState.Bursting`. The frozen value therefore has to cover the read inside the warm-up body (state still `Idle`) _and_ the whole burst (`state == Bursting`). VFM expresses that with an `IsValid` flag plus a per-tick sweep, and the sweep is exactly the cost in 3.1.
 
 ### 3.5 顺带核查过的其它路径 / other hot paths that were audited
 
@@ -137,11 +137,11 @@ This mod does not disable VFM; it takes the three patches over with bit-identica
 
 ### 4.1 替换后的三个补丁 / the three replacements
 
-| 原 / original | 新 / replacement | 变化 / change |
-|---|---|---|
-| `LockCount` prefix on `WarmupComplete` | `BurstShotCountPatches.LockCount` prefix + `UnlockWarmup` **finalizer** | 先算资格再查表；用 finalizer 关闭预热窗口（原方法抛异常也能关闭） |
-| `BurstShotCountPostFix` on `get_BurstShotCount` | `BurstShotCountPatches.ApplyLockedCount` postfix | 两次字段读取即可快速拒绝，只有连发中/预热中才查表 |
-| `Postfix_Cleanup` on `VerbTick` | **删除，不替换** | 有效性由 `Verb.state` 推导，不再需要每 tick 清理 |
+| 原 / original                                   | 新 / replacement                                                        | 变化 / change                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `LockCount` prefix on `WarmupComplete`          | `BurstShotCountPatches.LockCount` prefix + `UnlockWarmup` **finalizer** | 先算资格再查表；用 finalizer 关闭预热窗口（原方法抛异常也能关闭） |
+| `BurstShotCountPostFix` on `get_BurstShotCount` | `BurstShotCountPatches.ApplyLockedCount` postfix                        | 两次字段读取即可快速拒绝，只有连发中/预热中才查表                 |
+| `Postfix_Cleanup` on `VerbTick`                 | **删除，不替换**                                                        | 有效性由 `Verb.state` 推导，不再需要每 tick 清理                  |
 
 ```csharp
 // getter postfix：空闲/近战/动物/炮塔在这里就返回，0 次查表
@@ -189,8 +189,8 @@ Verified with 285 samples, bit-identical: 4 fire modes x 4 burst algorithms x ba
 
 ### 4.5 唯一有意的差异 / the single intentional difference
 
-| | VFM | 本补丁 / this mod |
-|---|---|---|
+|              | VFM                                                   | 本补丁 / this mod                             |
+| ------------ | ----------------------------------------------------- | --------------------------------------------- |
 | 冻结值有效期 | 从 `WarmupComplete` 到**该 Verb 的下一次 `VerbTick`** | 到 Verb 离开 `Bursting`（或预热调用返回）为止 |
 
 也就是说：连发刚结束、下一次 tick 还没来的那一小段窗口里，VFM 的 `BurstShotCount` 仍会返回上一个连发的弹数，本补丁立刻返回原版值。这只影响「连发结束后、下一次 tick 前」对 `BurstShotCount` 的读取（例如 `VerbProperties.AdjustedFullCycleTime` 用于射击经验结算），**不影响任何一次连发实际发射的弹数**。离线验证里 285 个采样点中有 37 个正好落在这个窗口，全部是「VFM=冻结值，本补丁=原版值」。
@@ -336,7 +336,7 @@ Remove this mod when any of these is true; VFM's own patches come back untouched
 >
 > The cleanup only needs to run for verbs that have a valid cached burst, but as written it calls `_burstCache.TryGetValue` for every verb on every tick. In a colony with ~1,200 verbs (most of them animal melee verbs that never burst) that is ~10,000 table probes per frame, even when nobody is firing. Two smaller things in the same class: `BurstShotCountPostFix` probes unconditionally on every getter read, and `LockCount` probes before it checks whether the verb is even a ranged pawn weapon.
 >
-> One way to remove the whole cost without changing behaviour: derive cache validity from the verb instead of sweeping. The frozen value only has to be visible (a) while `state == VerbState.Bursting`, and (b) during the `WarmupComplete` body, which reads `ShotsPerBurst` *before* it sets `Bursting`. So a `WarmupComplete` prefix/finalizer pair that brackets the call, plus a getter postfix that first checks `state != Bursting && warmupDepth == 0`, lets you delete the `VerbTick` postfix entirely. Idle, melee, animal and turret verbs then cost two field reads and never touch the table, and the value can never go stale because validity is re-derived on every read.
+> One way to remove the whole cost without changing behaviour: derive cache validity from the verb instead of sweeping. The frozen value only has to be visible (a) while `state == VerbState.Bursting`, and (b) during the `WarmupComplete` body, which reads `ShotsPerBurst` _before_ it sets `Bursting`. So a `WarmupComplete` prefix/finalizer pair that brackets the call, plus a getter postfix that first checks `state != Bursting && warmupDepth == 0`, lets you delete the `VerbTick` postfix entirely. Idle, melee, animal and turret verbs then cost two field reads and never touch the table, and the value can never go stale because validity is re-derived on every read.
 >
 > I packaged that as a small standalone patch mod (`whitegiver.vfm.perffix`) so I would not have to touch your DLL. It removes exactly your three patch methods (verified through `Harmony.GetPatchInfo`, with rollback to your patches on any failure) and installs the equivalent three. An offline RED/GREEN harness runs against your real 1.8.0 DLL and the real 1.7 assembly: 285 sampled points across 4 modes x 4 burst algorithms x base 1/3/8, mid-burst mode changes, per-weapon profiles, the NPC toggle and all of your exclusions - 0 mismatches during bursts, ~3x faster idle `VerbTick`, zero table probes. The only behavioural difference I could find is that your frozen value survives until the verb's next `VerbTick` (at most one tick), while mine returns the vanilla value as soon as the burst is over.
 >

@@ -21,14 +21,14 @@ RimWorld **1.7**，版本 **1.0.0**，packageId `whitegiver.dms.tributecollector
 
 ### 相关文件位置
 
-| 文件 | 关键位置与内容 |
-| --- | --- |
-| `Data/Royalty/Defs/TraderKindDefs/TraderKinds_Caravan_Empire.xml` | **168–184**：`Empire_Caravan_TributeCollector`，`<category>TributeCollector</category>`，`<tradeCurrency>Favor</tradeCurrency>`，`<faction>Empire</faction>`，收购奴隶与 `Gold` |
-| `3819799478/1.7/Defs/Pawnkinds/TraderKinds.xml` | **441–470**：`DMS_Caravan_TributeCollector`，**446** `<category>TributeCollector</category>`，**448** `<faction>DMS_Army</faction>`，收购奴隶及 `ComponentStamped`、`Neurocomputer`、`ComponentTransmitter`、`ComponentControlChip`、`ComponentFireControl` |
-| `3819799478/1.7/Defs/Faction/Faction.xml` | **96–102**：`DMS_Army.caravanTraderKinds` 按 `defName` 列出 `DMS_Caravan_TributeCollector` |
-| `3819799478/1.7/Royalty/Defs/Title/DMS_Permits.xml` | **49–69**：呼叫许可 `DMS_Call_TributeCollector`（`Fortified.RoyalTitlePermitWorker_Trader`）按 `defName` 指定 `DMS_Caravan_TributeCollector` |
-| `3666117000/Defs/Defs/StorytellerDefs/Elisa.xml` | **32–38**：Legion 叙事者艾丽萨定期征募商队组件按 `defName` 指定 `DMS_Caravan_TributeCollector` |
-| `3835512735/1.7/Patches/ZZ_Content_Trade.xml` | **6–15**：Synthriada 向所有 `tradeCurrency="Favor"` 的 `TraderKindDef` 追加 `DMSSR_FlowCrystal` 与 `DMSSR_ImpureFlowCrystal` |
+| 文件                                                              | 关键位置与内容                                                                                                                                                                                                                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Data/Royalty/Defs/TraderKindDefs/TraderKinds_Caravan_Empire.xml` | **168–184**：`Empire_Caravan_TributeCollector`，`<category>TributeCollector</category>`，`<tradeCurrency>Favor</tradeCurrency>`，`<faction>Empire</faction>`，收购奴隶与 `Gold`                                                                             |
+| `3819799478/1.7/Defs/Pawnkinds/TraderKinds.xml`                   | **441–470**：`DMS_Caravan_TributeCollector`，**446** `<category>TributeCollector</category>`，**448** `<faction>DMS_Army</faction>`，收购奴隶及 `ComponentStamped`、`Neurocomputer`、`ComponentTransmitter`、`ComponentControlChip`、`ComponentFireControl` |
+| `3819799478/1.7/Defs/Faction/Faction.xml`                         | **96–102**：`DMS_Army.caravanTraderKinds` 按 `defName` 列出 `DMS_Caravan_TributeCollector`                                                                                                                                                                  |
+| `3819799478/1.7/Royalty/Defs/Title/DMS_Permits.xml`               | **49–69**：呼叫许可 `DMS_Call_TributeCollector`（`Fortified.RoyalTitlePermitWorker_Trader`）按 `defName` 指定 `DMS_Caravan_TributeCollector`                                                                                                                |
+| `3666117000/Defs/Defs/StorytellerDefs/Elisa.xml`                  | **32–38**：Legion 叙事者艾丽萨定期征募商队组件按 `defName` 指定 `DMS_Caravan_TributeCollector`                                                                                                                                                              |
+| `3835512735/1.7/Patches/ZZ_Content_Trade.xml`                     | **6–15**：Synthriada 向所有 `tradeCurrency="Favor"` 的 `TraderKindDef` 追加 `DMSSR_FlowCrystal` 与 `DMSSR_ImpureFlowCrystal`                                                                                                                                |
 
 ## 修复方案
 
@@ -56,12 +56,12 @@ RimWorld **1.7**，版本 **1.0.0**，packageId `whitegiver.dms.tributecollector
 
 基于本机 RimWorld `1.7.5000 rev1275` 的 `Assembly-CSharp.dll`、Royalty 原始 XML、DMS `3819799478` 原始 XML 与 Synthriada `3835512735` 贸易补丁，固定随机种子 `20261112` 连续执行 256 次 `IncidentWorker_CaravanArrivalTributeCollector.TryResolveParmsGeneral`：
 
-| 场景 | 256 次帝国征募事件抽取结果 | 检查项 |
-| --- | --- | ---: |
-| RED（Royalty + DMS） | `Empire_Caravan_TributeCollector` 128 次、`DMS_Caravan_TributeCollector` 128 次 | 16 PASS |
-| GREEN（Royalty + DMS + 本补丁） | `Empire_Caravan_TributeCollector` 256 次、`DMS_Caravan_TributeCollector` 0 次 | 27 PASS |
-| RED（含 Synthriada 贸易补丁） | `Empire_Caravan_TributeCollector` 128 次、`DMS_Caravan_TributeCollector` 128 次 | 17 PASS |
-| GREEN（含 Synthriada 贸易补丁 + 本补丁） | `Empire_Caravan_TributeCollector` 256 次、`DMS_Caravan_TributeCollector` 0 次 | 28 PASS |
+| 场景                                     | 256 次帝国征募事件抽取结果                                                      |  检查项 |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | ------: |
+| RED（Royalty + DMS）                     | `Empire_Caravan_TributeCollector` 128 次、`DMS_Caravan_TributeCollector` 128 次 | 16 PASS |
+| GREEN（Royalty + DMS + 本补丁）          | `Empire_Caravan_TributeCollector` 256 次、`DMS_Caravan_TributeCollector` 0 次   | 27 PASS |
+| RED（含 Synthriada 贸易补丁）            | `Empire_Caravan_TributeCollector` 128 次、`DMS_Caravan_TributeCollector` 128 次 | 17 PASS |
+| GREEN（含 Synthriada 贸易补丁 + 本补丁） | `Empire_Caravan_TributeCollector` 256 次、`DMS_Caravan_TributeCollector` 0 次   | 28 PASS |
 
 同时验证了双方 `WillTrade` 清单、黄金 `0.015` 与冲压零件 `0.05` 的声望换算、`Tradeable_RoyalFavor.ResolveTrade -> GainFavor` 阵营声望入账、DMS 普通商队与呼叫许可引用，以及本机已启用 306 个程序集的 `TributeCollector` 引用扫描。
 
@@ -71,12 +71,12 @@ RimWorld **1.7**，版本 **1.0.0**，packageId `whitegiver.dms.tributecollector
 
 ## 更新监测、失效与退役条件
 
-| 上游文件 | 检查时最后修改时间（UTC+8） | SHA256 |
-| --- | --- | --- |
-| `Assembly-CSharp.dll` | 2026-11-11 03:37:52 | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
-| Royalty `TraderKinds_Caravan_Empire.xml` | 2025-07-12 08:48:54 | `BF0679B2440E189272AA5767E366A49909F1743E9ED3FDE0DA111E824763C067` |
-| DMS `1.7/Defs/Pawnkinds/TraderKinds.xml` | 2026-10-15 02:38:02 | `AFC69C25D0949C46D5E276E7D226A634114D9AF6747B034A57A49C60B08BAF5E` |
-| DMS `1.7/Assemblies/DMS.dll` | 2026-11-12 21:17:03 | `B94CD0359F9E276240CBB35659B057CAC568D6F1A83DE3F743C0503116B3234A` |
+| 上游文件                                 | 检查时最后修改时间（UTC+8） | SHA256                                                             |
+| ---------------------------------------- | --------------------------- | ------------------------------------------------------------------ |
+| `Assembly-CSharp.dll`                    | 2026-11-11 03:37:52         | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
+| Royalty `TraderKinds_Caravan_Empire.xml` | 2025-07-12 08:48:54         | `BF0679B2440E189272AA5767E366A49909F1743E9ED3FDE0DA111E824763C067` |
+| DMS `1.7/Defs/Pawnkinds/TraderKinds.xml` | 2026-10-15 02:38:02         | `AFC69C25D0949C46D5E276E7D226A634114D9AF6747B034A57A49C60B08BAF5E` |
+| DMS `1.7/Assemblies/DMS.dll`             | 2026-11-12 21:17:03         | `B94CD0359F9E276240CBB35659B057CAC568D6F1A83DE3F743C0503116B3234A` |
 
 - **自动跳过与退役**：若上游 DMS 更新后将 `DMS_Caravan_TributeCollector` 的 `<category>` 改离 `TributeCollector`，或原版 `IncidentWorker_CaravanArrivalTributeCollector.TraderKindCommonality` 补上 `traderKind.faction` 匹配过滤，本补丁的 `PatchOperationConditional` 会安全跳过，届时可直接停用移除。
 - **失效检查**：可通过对比 `3819799478/1.7/Defs/Pawnkinds/TraderKinds.xml` 的修改时间或 SHA256 监测上游变动；若上游改名 `defName` 或调整 `<faction>`，需复核 `TraderKinds.xml` 中的 `category` 字段。

@@ -35,11 +35,11 @@ dotnet build mods/BossgroupConcurrentSummons/1.6/Source/BossgroupConcurrentSummo
 
 ## 验证范围
 
-| 项目组 | 数量 | 构建结果 |
-|---|---:|---|
-| 模组与 WVC 恢复项目 | 14 | Release 通过 |
-| CeleTech 回调驱动项目 | 1 | 构建通过，不能据此认定驱动运行通过 |
-| ConduitRoomStatsFix、GizmoDiag 恢复项目 | 2 | Release 通过 |
+| 项目组                                  | 数量 | 构建结果                           |
+| --------------------------------------- | ---: | ---------------------------------- |
+| 模组与 WVC 恢复项目                     |   14 | Release 通过                       |
+| CeleTech 回调驱动项目                   |    1 | 构建通过，不能据此认定驱动运行通过 |
+| ConduitRoomStatsFix、GizmoDiag 恢复项目 |    2 | Release 通过                       |
 
 两个更早的 Mod 只有零散 `.cs` 源文件、没有 `.csproj`，不计入这 17 个；纯 XML Mod 不需要 C# 编译。
 

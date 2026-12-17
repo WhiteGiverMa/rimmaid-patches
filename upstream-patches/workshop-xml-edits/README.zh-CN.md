@@ -6,13 +6,13 @@
 
 可恢复载荷以实际 XML 工件形式存放在本 README 旁（许可证与来源见上级目录 `LICENSES.md` / `LICENSES.zh-CN.md`）：
 
-| 工件 | 覆盖内容 |
-|---|---|
-| `dms-mobiledragoon-ce-armor.xml` | DMS MobileDragoon CE 装甲耐久（五个操作逐字恢复） |
-| `wolfein-sabre-ce-tag.xml` | Wolfein 合金军刀 `CE_OneHandedWeapon` 标签（操作逐字恢复） |
+| 工件                               | 覆盖内容                                                   |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `dms-mobiledragoon-ce-armor.xml`   | DMS MobileDragoon CE 装甲耐久（五个操作逐字恢复）          |
+| `wolfein-sabre-ce-tag.xml`         | Wolfein 合金军刀 `CE_OneHandedWeapon` 标签（操作逐字恢复） |
 | `wolfein-empty-numeric-fields.xml` | Wolfein 空数字字段移除（等价的 PatchOperationRemove 形式） |
-| `wrmegacorp-quest-multiplier.xml` | WRMegaCorp `questRewardMultiplier` 初始化片段 |
-| `DamageDefs_UFC_Stubs.xml` | UF 占位 DamageDef（本地文件的逐字副本，完全为本方内容） |
+| `wrmegacorp-quest-multiplier.xml`  | WRMegaCorp `questRewardMultiplier` 初始化片段              |
+| `DamageDefs_UFC_Stubs.xml`         | UF 占位 DamageDef（本地文件的逐字副本，完全为本方内容）    |
 
 ## Wolfein Race 空数字字段
 

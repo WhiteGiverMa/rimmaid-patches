@@ -4,12 +4,12 @@
 
 ## 症状时间线
 
-| 版本 | 现象 |
-|---|---|
-| 1.0.0 | 唤醒休眠建筑时报 `The original mech could not be released from its capsule`，封存看起来正常 |
+| 版本          | 现象                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0         | 唤醒休眠建筑时报 `The original mech could not be released from its capsule`，封存看起来正常                         |
 | 1.1.1 / 1.1.2 | 同一句报错保留，但附带数值显示 `spawned=True, destroyed=False, holder=ThingOwner\`1, capsuleHasMech=False, count=0` |
-| 1.1.3 | 唤醒成功，但机兵出现在地图左下角；日志出现 `Releasing mech from stale owner Map.` |
-| 1.1.4 | 正常落在胶囊格、可正常行动 |
+| 1.1.3         | 唤醒成功，但机兵出现在地图左下角；日志出现 `Releasing mech from stale owner Map.`                                   |
+| 1.1.4         | 正常落在胶囊格、可正常行动                                                                                          |
 
 另外两个与唤醒无关、但同轮修掉的问题：
 

@@ -11,4 +11,5 @@
 退役：上游 Layered Apparel 不再调用缺失属性，或 Waylith 实现该属性后可禁用。升级后需重新检查目标方法和实际 API；未匹配调用时 transpiler 保持原代码。Steam 更新不会覆盖独立补丁。不要把本补丁当作 Layered Apparel 全面兼容 1.7 的保证。
 
 游戏内验证：重启后读取原档，查看殖民者栏是否正常显示且不再出现此 MissingMethodException。真实真空/室内切换的外观刷新需在对应地图另行观察。
+
 > 已被 `upstream-patches/layered-apparel-waylith-clock` 的离线修复取代，仅保留历史，请勿启用。真实 Harmony 注册会在读取缺失 API 时失败；下面的早期验证记录不代表修复有效。保留 DLL 是原历史产物，不以本次重新构建替换。

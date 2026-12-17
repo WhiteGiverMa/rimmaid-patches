@@ -8,14 +8,14 @@ Reduces repeated work in Synthriada's global stat, health, pathing and pre-draw 
 
 ## 1.1.0 改动 / Changes
 
-| 路径 / Path | 修复 / Fix |
-|---|---|
+| 路径 / Path                                | 修复 / Fix                                                                                                                                                                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 启动、地形移动代价 / Startup and path cost | 在 `[StaticConstructorOnStartup]` 中先调用真实 `DMSSR.Misc.HarmonyBootstrap.EnsurePatched()`，再安装优化。原版实例重载的纯转发 IL 与 DMSSR 静态 Postfix 均核对后，才移除重复的实例 Postfix。修复 1.0.0 在 Mod 构造阶段过早安装、永久落入 cache-only 的问题。 |
-| 机械体改造 / Mech customization | 共享缓存覆盖属性、能力、体型、电量上限、充电上下限、技能等级与 UI 等级。能力查询先筛 `Consciousness / Manipulation / Moving`，再筛机械体；其余直接返回。保留各入口原有数值计算与技能禁用规则。 |
-| 精神分裂链接 / Schizophrenia link | 先筛 `Consciousness / Sight / Hearing`，再读取缓存的首个链接 Hediff。保留原版 0.5 意识下限、来源生物解析、视听转发与递归保护。 |
-| 动态能力 / Dynamic capacity providers | 快照保存有序 `IDynamicCapacityProvider` 引用数组；没有 provider 时不再遍历 Hediff 或逐条获取 `DefHasProviderCache` 锁。有 provider 时仍实时读取倍率/偏移。保留 DMSSR 原 Prefix、线程局部深度字段、Postfix 顺序及 `finally` 平衡。 |
-| 未完成物品绘制 / Unfinished-item drawing | DMSSR 的 `ThingWithComps.DrawAt / Print` Prefix 先做 `is UnfinishedThing` 判断。普通物品立即返回 `true`；未完成物品继续走原来的绑定工作台、地图与占地区域检查。此处原来已是常数时间，收益只是省一次调用，不是消除建筑扫描。 |
-| 并行预绘制 / Parallel pre-draw | 只替换 Hydra `TryGetTransform` 和合成体 `ScaleFor` Postfix 内的具体扩展查询调用。按 `ThingDef` 使用 `ConcurrentDictionary` 缓存正/负结果，空扩展表直接返回，每线程 memo 加速相邻节点。保留原来的载具乘员解析、矩阵、根节点判断与缩放计算。 |
+| 机械体改造 / Mech customization            | 共享缓存覆盖属性、能力、体型、电量上限、充电上下限、技能等级与 UI 等级。能力查询先筛 `Consciousness / Manipulation / Moving`，再筛机械体；其余直接返回。保留各入口原有数值计算与技能禁用规则。                                                               |
+| 精神分裂链接 / Schizophrenia link          | 先筛 `Consciousness / Sight / Hearing`，再读取缓存的首个链接 Hediff。保留原版 0.5 意识下限、来源生物解析、视听转发与递归保护。                                                                                                                               |
+| 动态能力 / Dynamic capacity providers      | 快照保存有序 `IDynamicCapacityProvider` 引用数组；没有 provider 时不再遍历 Hediff 或逐条获取 `DefHasProviderCache` 锁。有 provider 时仍实时读取倍率/偏移。保留 DMSSR 原 Prefix、线程局部深度字段、Postfix 顺序及 `finally` 平衡。                            |
+| 未完成物品绘制 / Unfinished-item drawing   | DMSSR 的 `ThingWithComps.DrawAt / Print` Prefix 先做 `is UnfinishedThing` 判断。普通物品立即返回 `true`；未完成物品继续走原来的绑定工作台、地图与占地区域检查。此处原来已是常数时间，收益只是省一次调用，不是消除建筑扫描。                                  |
+| 并行预绘制 / Parallel pre-draw             | 只替换 Hydra `TryGetTransform` 和合成体 `ScaleFor` Postfix 内的具体扩展查询调用。按 `ThingDef` 使用 `ConcurrentDictionary` 缓存正/负结果，空扩展表直接返回，每线程 memo 加速相邻节点。保留原来的载具乘员解析、矩阵、根节点判断与缩放计算。                   |
 
 Installation now waits for DMSSR's actual Harmony bootstrap, so the single-clamp branch works in the real load order. All customization consumers share one health snapshot; irrelevant capacities return before health access. Schizophrenia links retain upstream forwarding/recursion behavior, and dynamic providers retain their live values and thread-local nesting rules. Ordinary things bypass unfinished-display ownership checks. Concrete render-extension call sites use concurrent per-def caches rather than globally patching `Def.GetModExtension<T>()`.
 
@@ -33,10 +33,10 @@ Snapshots are invalidated by `DirtyCache`, set identity and count. Cached object
 
 2026-11-14 基线：
 
-| 实际依赖 / Actual dependency | SHA256 |
-|---|---|
+| 实际依赖 / Actual dependency       | SHA256                                                             |
+| ---------------------------------- | ------------------------------------------------------------------ |
 | RimWorld 1.7 `Assembly-CSharp.dll` | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
-| Synthriada `DMSSR.dll` | `19714AC9ACD16D78D093FD7B973B5E5D05397794986E82ABD89557F4A0FB1033` |
+| Synthriada `DMSSR.dll`             | `19714AC9ACD16D78D093FD7B973B5E5D05397794986E82ABD89557F4A0FB1033` |
 
 ```powershell
 dotnet build .\Source\DMSSRStatPathPerfFix.csproj -c Release
@@ -61,14 +61,14 @@ The offline harness uses real assemblies and target methods. Its QA-only game co
 
 同进程交错 3 轮、每项 200,000 次，取最优（30 Hediff，渲染项目为 30 个无关扩展的 Def）：
 
-| 被测钩子 / Hook | 上游 / Upstream | 1.1.0 |
-|---|---:|---:|
-| 无关改造能力 / Irrelevant customization capacity | 30.7 ns | 3.8 ns |
-| 无关链接能力 / Irrelevant linked capacity | 31.2 ns | 3.8 ns |
-| 没有动态 provider / No dynamic providers | 995.9 ns | 13.4 ns |
-| 普通物品绘制 Prefix / Ordinary draw prefix | 4.9 ns | 4.0 ns |
-| 非飞行生物矩阵 / Non-winged transform | 83.9 ns | 15.9 ns |
-| 无缩放根节点 / Unscaled root | 75.0 ns | 5.7 ns |
+| 被测钩子 / Hook                                  | 上游 / Upstream |   1.1.0 |
+| ------------------------------------------------ | --------------: | ------: |
+| 无关改造能力 / Irrelevant customization capacity |         30.7 ns |  3.8 ns |
+| 无关链接能力 / Irrelevant linked capacity        |         31.2 ns |  3.8 ns |
+| 没有动态 provider / No dynamic providers         |        995.9 ns | 13.4 ns |
+| 普通物品绘制 Prefix / Ordinary draw prefix       |          4.9 ns |  4.0 ns |
+| 非飞行生物矩阵 / Non-winged transform            |         83.9 ns | 15.9 ns |
+| 无缩放根节点 / Unscaled root                     |         75.0 ns |  5.7 ns |
 
 ## 更新与退役 / Updates and retirement
 

@@ -6,13 +6,13 @@
 
 ## 迁移对照表
 
-| 原仓库 / 快照 | 新目录 |
-|---|---|
-| [CombatExtended-Overpenetration @ 2e7cc6a](https://github.com/WhiteGiverMa/CombatExtended-Overpenetration/tree/2e7cc6a602491dce8b46cb44b01c61189e4ca086) | [mods/CEOverpenetration](mods/CEOverpenetration) |
-| [CombatExtended-EliteCombatTweaks @ 1814172](https://github.com/WhiteGiverMa/CombatExtended-EliteCombatTweaks/tree/18141725cd0207c5259b890cde9340e5c5ac0000) | [mods/CEEliteCombatTweaks](mods/CEEliteCombatTweaks) |
-| [CombatExtended-BreachingFix @ 0b88bc7](https://github.com/WhiteGiverMa/CombatExtended-BreachingFix/tree/0b88bc736d50fdd0016efb3f40a459c38dffe9cd) | [mods/CEBreachingFix](mods/CEBreachingFix) |
-| [DMS-ApparelRepair @ ce5daae](https://github.com/WhiteGiverMa/DMS-ApparelRepair/tree/ce5daaedbe06f4d617316cd4355dc5abbb92ccfa) | [mods/DMS_Synthetic_Apparel_Repair](mods/DMS_Synthetic_Apparel_Repair) |
-| [Fix_ExosuitDummyMeat @ 82f4063](https://github.com/WhiteGiverMa/Fix_ExosuitDummyMeat/tree/82f4063f17e562a8e480d88231ee3284a503be4c) | [mods/Fix_ExosuitDummyMeat](mods/Fix_ExosuitDummyMeat) |
+| 原仓库 / 快照                                                                                                                                                | 新目录                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [CombatExtended-Overpenetration @ 2e7cc6a](https://github.com/WhiteGiverMa/CombatExtended-Overpenetration/tree/2e7cc6a602491dce8b46cb44b01c61189e4ca086)     | [mods/CEOverpenetration](mods/CEOverpenetration)                       |
+| [CombatExtended-EliteCombatTweaks @ 1814172](https://github.com/WhiteGiverMa/CombatExtended-EliteCombatTweaks/tree/18141725cd0207c5259b890cde9340e5c5ac0000) | [mods/CEEliteCombatTweaks](mods/CEEliteCombatTweaks)                   |
+| [CombatExtended-BreachingFix @ 0b88bc7](https://github.com/WhiteGiverMa/CombatExtended-BreachingFix/tree/0b88bc736d50fdd0016efb3f40a459c38dffe9cd)           | [mods/CEBreachingFix](mods/CEBreachingFix)                             |
+| [DMS-ApparelRepair @ ce5daae](https://github.com/WhiteGiverMa/DMS-ApparelRepair/tree/ce5daaedbe06f4d617316cd4355dc5abbb92ccfa)                               | [mods/DMS_Synthetic_Apparel_Repair](mods/DMS_Synthetic_Apparel_Repair) |
+| [Fix_ExosuitDummyMeat @ 82f4063](https://github.com/WhiteGiverMa/Fix_ExosuitDummyMeat/tree/82f4063f17e562a8e480d88231ee3284a503be4c)                         | [mods/Fix_ExosuitDummyMeat](mods/Fix_ExosuitDummyMeat)                 |
 
 ## 迁移允许的差异
 

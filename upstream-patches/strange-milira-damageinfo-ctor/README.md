@@ -31,6 +31,7 @@ new DamageInfo(DamageDefOf.Burn, Rand.Range(1f, 2f), 20f, -1f, caster, part,
 1.7 的 `DamageInfo` 构造函数改为 **14 参数**，末尾新增 `bool preventCascade = false`，13 参数重载已删除。可选参数只是 C# 编译期语法糖，IL 方法签名仍然是 14 参数，因此 1.6 DLL 的方法引用在 1.7 运行时解析不到。
 
 影响：
+
 - 音效 mod 的两个 Harmony 补丁全部未打上（`[GAU8TailSound] Harmony patches applied.` 不出现）。
 - 「能量增强型轻轨枪」（`Milira_HomemadeHandRailGun`）与「能量增强型磁轨步枪」（`Milira_HomemadeMagneticRailRifle`）在 1.7 下开火时 JIT `TryCastShot` 会抛 `MissingMethodException`，武器实际不可用。
 

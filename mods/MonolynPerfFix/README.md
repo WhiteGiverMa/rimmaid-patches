@@ -9,12 +9,12 @@
 
 ## 上游基线（审计与验证所用版本）
 
-| 输入 | 版本 / 路径 | SHA-256 |
-| --- | --- | --- |
-| ASEL.dll | 741,888 B，mtime `2026-11-23 19:36:42`，`...\3742031864\1.7\Assemblies\ASEL.dll` | `B0F7354D7C5D9745C25AEA804C08A1840A9D0F9AC27F54C45B43766A058998B5` |
-| Assembly-CSharp.dll | 游戏 1.7.5028 rev893 | `2C7329071431F108378CC1D2C2B0D2A3DCEBD5D3053D7BD4F60684FD00966919` |
-| UnityEngine 桩 | `UnityStubs.dll` | `FA77B238BE70AA3FABC6C7B8C67E121FFC1E774FB81FFC17EB650BF318FFA622` |
-| 0Harmony | `...\2009463077\1.7\Assemblies\0Harmony.dll` | `7252FBE77BC96FCFB5E6AA446A4957F4547DE312D889046FE3EC7D15F7F0FCF5` |
+| 输入                | 版本 / 路径                                                                      | SHA-256                                                            |
+| ------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ASEL.dll            | 741,888 B，mtime `2026-11-23 19:36:42`，`...\3742031864\1.7\Assemblies\ASEL.dll` | `B0F7354D7C5D9745C25AEA804C08A1840A9D0F9AC27F54C45B43766A058998B5` |
+| Assembly-CSharp.dll | 游戏 1.7.5028 rev893                                                             | `2C7329071431F108378CC1D2C2B0D2A3DCEBD5D3053D7BD4F60684FD00966919` |
+| UnityEngine 桩      | `UnityStubs.dll`                                                                 | `FA77B238BE70AA3FABC6C7B8C67E121FFC1E774FB81FFC17EB650BF318FFA622` |
+| 0Harmony            | `...\2009463077\1.7\Assemblies\0Harmony.dll`                                     | `7252FBE77BC96FCFB5E6AA446A4957F4547DE312D889046FE3EC7D15F7F0FCF5` |
 
 ASEL 更新后请先重新跑离线验证（见下）；哈希变化本身不会让补丁崩溃，但可能让某些模块因契约不匹配而自动跳过。
 
@@ -41,6 +41,7 @@ ASEL 更新后请先重新跑离线验证（见下）；哈希变化本身不会
 **现状**：每次机械体 Bill 校验 / 建造机每 300 tick，都遍历 `Find.Maps` → `listerBuildings.allBuildingsColonist`，用 LINQ `Where(...).ToList()` 过滤全部殖民者建筑，再逐座检查 `CompFormatorOverseer.tunedTo` 与 `recipe`。全档通常只有 0–2 座建造机。
 
 **做法**：
+
 - 通过 `Building_MonolynProducer.SpawnSetup` / `Destroy` 的 Postfix 维护一个 `List<Thing>` 精确索引，查询入口先与 `Current.Game` 对齐（切档即清空，旧档对象绝不会被新档的 `Find.Maps[mapIndex]` 误判为 Spawned）；查询时再过滤 `Spawned && !Destroyed && Faction == Player && def.thingClass == Building_ConstructFormator`。
 - 两个上游方法都改为 Prefix 直接返回：`ActiveMechProductionCount` 单遍累加 `BandwidthCost`，不分配中间 `List<ThingDef>`（实测 200 次调用仅 40 B 一次性噪声）；`ActiveMechProduction` 只分配返回所需的那个 List。
 - **零陈旧值**：不使用按 tick 缓存，每次读取实时 `tunedTo` / `recipe` 字段；换配方、改调谐、增删建造机都立即生效（测试覆盖）。
@@ -60,6 +61,7 @@ ASEL 更新后请先重新跑离线验证（见下）；哈希变化本身不会
 **现状**：任何 `SetFaction`（敌对袭击、机械体、动物、囚犯……）都会让 ASEL 遍历全部自由殖民者并重建 `Consanguinity` 关系；`SetRelationships` 内部再用 LINQ 扫描 `map.mapPawns.AllPawns`，循环里 4 次 `DefDatabase.GetNamed("Consanguinity", true)`。
 
 **做法**：
+
 - 给 ASEL 的 `SetFaction_Postfix` 挂 Prefix：玩家派系 **且** 存在 `UnitaryCohesion` 基因（不要求 active——上游 `UpdateKin` 对 inactive 基因也会调用 `SetRelationships`）时才放行原逻辑；敌对/无基因刷怪 100% 零扫描。
 - 新增第二个精确入口 `Pawn.SpawnSetup` Postfix：`Current.Game != null && pawn.Faction == 玩家派系 && genes.GetGene(UnitaryCohesion) != null` 时，直接对该 Pawn 自己的基因调用我们已重写的 `SetRelationships()`。这样离图（商队、空投舱、冷冻休眠、任务暂住）期间 `SetFaction` 建不了的关系，会在小人入图时立即补齐——它扫描同图所有 `HasActiveGene` 的同族并**双向**建立关系，O(同图 Pawn)、零分配。`pawn.relations` / `other.relations` 均有判空保护；读档时的 `respawningAfterLoad == true` 直接跳过（关系已在存档里，避免读档期间 O(殖民者×地图对象) 的重复重建）。
 - `SetRelationships` Prefix 返回 false 并自己执行：缓存 `Consanguinity` def，用 `for` 遍历 `AllPawns`，逐项保持上游的“同派系 + 对方 `HasActiveGene(def)` + 双向补关系”语义。
@@ -80,6 +82,7 @@ ASEL 更新后请先重新跑离线验证（见下）；哈希变化本身不会
 ### P6 光芒伤害（`HediffComp_LightDamage.ApplyLightDamage`）
 
 **现状**：硬编码 `Find.CurrentMap.mapPawns.AllPawnsSpawned.Where(...)`：
+
 - 多地图时扫错地图；`Find.CurrentMap == null` 时直接 NRE。
 - 先 `Any()` 再 `RandomElement(...)`，两次枚举 `Where`；`Any()` 会在第一个匹配处短路，所以实际 LOS 次数是 `1 + N`（N=候选数），`RandomElement` 再跑 N 次。
 
@@ -99,23 +102,23 @@ pwsh -NoProfile -File .\Validation\validate.ps1
 
 关键实测（同一进程、同一夹具，RED → GREEN）：
 
-| 指标 | RED | GREEN |
-| --- | --- | --- |
-| P1 原版 `cacheStaleAfterTicks=60` 的 stat 全算次数（cacheable / ASEL） | 1 / 50 | — |
-| P1 50 次 `MaxHeat` 读取触发 stat 全算次数 | 50 | 1 |
-| P2 200 次 `ActiveMechProductionCount`（2000 座普通建筑）分配字节 | 68,840 | 40（<1 B/次） |
-| P2 同上耗时（Stopwatch ticks） | ≈20,000–23,000 | ≈700–730（≈30×） |
-| P3 警报刷新触发 `ListerThings.ThingsMatching` | 4 | 0 |
-| P4 敌对 `SetFaction` 触发 `UpdateKin` | 1 | 0 |
-| P5 4 节点链收敛：`UpdateConnection` 调用 | 28 | 8 |
-| P5 `Reconnect`（3 接收器）：`UpdateConnection` 调用 | 16 | 1 |
-| P5 `Reconnect`（3 接收器）：格子重建次数 | 8 | 1 |
-| P5 `loopDetecter` 在 21 节点 DAG 上的访问次数 | 2,047 | 1 |
-| P5 3 个选中 distributor 同帧 `DrawFieldEdges` | 3 | 1 |
-| P5 乱序调用 overlay（先第 2 个再第 1 个）`DrawFieldEdges` | — | 1 |
-| P5 多路径汇合环路提示次数 | — | 1 |
-| P6 3 个候选的 LOS 射线次数 | 4（`Any` 短路 1 + 随机 3） | 3 |
-| P6 3 个候选的 RNG 抽取次数 | — | 1 |
+| 指标                                                                   | RED                        | GREEN            |
+| ---------------------------------------------------------------------- | -------------------------- | ---------------- |
+| P1 原版 `cacheStaleAfterTicks=60` 的 stat 全算次数（cacheable / ASEL） | 1 / 50                     | —                |
+| P1 50 次 `MaxHeat` 读取触发 stat 全算次数                              | 50                         | 1                |
+| P2 200 次 `ActiveMechProductionCount`（2000 座普通建筑）分配字节       | 68,840                     | 40（<1 B/次）    |
+| P2 同上耗时（Stopwatch ticks）                                         | ≈20,000–23,000             | ≈700–730（≈30×） |
+| P3 警报刷新触发 `ListerThings.ThingsMatching`                          | 4                          | 0                |
+| P4 敌对 `SetFaction` 触发 `UpdateKin`                                  | 1                          | 0                |
+| P5 4 节点链收敛：`UpdateConnection` 调用                               | 28                         | 8                |
+| P5 `Reconnect`（3 接收器）：`UpdateConnection` 调用                    | 16                         | 1                |
+| P5 `Reconnect`（3 接收器）：格子重建次数                               | 8                          | 1                |
+| P5 `loopDetecter` 在 21 节点 DAG 上的访问次数                          | 2,047                      | 1                |
+| P5 3 个选中 distributor 同帧 `DrawFieldEdges`                          | 3                          | 1                |
+| P5 乱序调用 overlay（先第 2 个再第 1 个）`DrawFieldEdges`              | —                          | 1                |
+| P5 多路径汇合环路提示次数                                              | —                          | 1                |
+| P6 3 个候选的 LOS 射线次数                                             | 4（`Any` 短路 1 + 随机 3） | 3                |
+| P6 3 个候选的 RNG 抽取次数                                             | —                          | 1                |
 
 补充说明：审计时曾预期 P6 是“两遍完整扫描（2N）”，实际 `Any()` 在第一个匹配处短路，所以真实 RED 是 `1 + N`；GREEN 仍去掉这次额外射线，并修复多地图扫错图 / 无 CurrentMap NRE。P1 的“复用原版 temporaryStatCache”经核实对这些 stat 无效（未标记 `cacheable`），因此采用弱引用 60 tick 缓存，测试同时验证了数值一致性、TTL 刷新与陈旧上界。
 

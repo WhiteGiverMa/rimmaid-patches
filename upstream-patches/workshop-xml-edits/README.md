@@ -6,13 +6,13 @@ These are minimal recovery descriptions for local edits that were made directly 
 
 Recoverable payloads are stored as actual XML artifacts next to this README (see `LICENSES.md` in the parent directory for license and provenance status):
 
-| Artifact | Covers |
-|---|---|
-| `dms-mobiledragoon-ce-armor.xml` | DMS MobileDragoon CE armor durability (verbatim five operations) |
-| `wolfein-sabre-ce-tag.xml` | Wolfein AlloySabre `CE_OneHandedWeapon` tag (verbatim operation) |
+| Artifact                           | Covers                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `dms-mobiledragoon-ce-armor.xml`   | DMS MobileDragoon CE armor durability (verbatim five operations)           |
+| `wolfein-sabre-ce-tag.xml`         | Wolfein AlloySabre `CE_OneHandedWeapon` tag (verbatim operation)           |
 | `wolfein-empty-numeric-fields.xml` | Wolfein empty numeric field removal (equivalent PatchOperationRemove form) |
-| `wrmegacorp-quest-multiplier.xml` | WRMegaCorp `questRewardMultiplier` init snippet |
-| `DamageDefs_UFC_Stubs.xml` | UF stub DamageDefs (verbatim copy of the local file, entirely ours) |
+| `wrmegacorp-quest-multiplier.xml`  | WRMegaCorp `questRewardMultiplier` init snippet                            |
+| `DamageDefs_UFC_Stubs.xml`         | UF stub DamageDefs (verbatim copy of the local file, entirely ours)        |
 
 ## Wolfein Race empty numeric fields
 

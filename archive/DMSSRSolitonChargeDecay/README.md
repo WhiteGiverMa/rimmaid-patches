@@ -23,13 +23,13 @@ RimWorld 1.7，版本 **1.0.0**，packageId **`whitegiver.dmssr.solitonchargedec
 
 ## 行为
 
-| ThingDef | 名称 | 原生聚焦时间 | 停火衰减时间 |
-|---|---|---:|---:|
-| `DMSSR_Soliton_Beam_Light` | 孤立子手枪 / soliton pistol | 300 tick / 5 秒 | 60 tick / 1 秒 |
-| `DMSSR_Soliton_Beam` | 机兵孤立子聚焦器 / automatroid soliton focuser | 600 tick / 10 秒 | 120 tick / 2 秒 |
-| `DMSSR_Soliton_Beam_Heavy` | 机兵孤立子集束器 / automatroid soliton concentrator | 1800 tick / 30 秒 | 360 tick / 6 秒 |
-| `DMSSR_Soliton_Beam_Shotgun` | 机兵孤立子散布器 / automatroid soliton disperser | 300 tick / 5 秒 | 60 tick / 1 秒 |
-| `DMS_Gun_BeamLaser` | 光束激光系统 / Beam laser system；安装在执迷之眼 / Eye of Obsession | 1800 tick / 30 秒 | 360 tick / 6 秒 |
+| ThingDef                     | 名称                                                                |      原生聚焦时间 |    停火衰减时间 |
+| ---------------------------- | ------------------------------------------------------------------- | ----------------: | --------------: |
+| `DMSSR_Soliton_Beam_Light`   | 孤立子手枪 / soliton pistol                                         |   300 tick / 5 秒 |  60 tick / 1 秒 |
+| `DMSSR_Soliton_Beam`         | 机兵孤立子聚焦器 / automatroid soliton focuser                      |  600 tick / 10 秒 | 120 tick / 2 秒 |
+| `DMSSR_Soliton_Beam_Heavy`   | 机兵孤立子集束器 / automatroid soliton concentrator                 | 1800 tick / 30 秒 | 360 tick / 6 秒 |
+| `DMSSR_Soliton_Beam_Shotgun` | 机兵孤立子散布器 / automatroid soliton disperser                    |   300 tick / 5 秒 |  60 tick / 1 秒 |
+| `DMS_Gun_BeamLaser`          | 光束激光系统 / Beam laser system；安装在执迷之眼 / Eye of Obsession | 1800 tick / 30 秒 | 360 tick / 6 秒 |
 
 - 停火时保存 `min(聚焦上限, 已开火 tick + 继承活性 tick)`。
 - 在上述整个冷却周期内，剩余活性从停火时的数值线性降至零。50% 活性的重型光束停火 3 秒后剩 25%，6 秒后为零。
@@ -94,12 +94,12 @@ pwsh -File Validation/deploy.ps1 -Enable
 
 磁盘 `Version.txt`：**1.7.5005 rev1082**。
 
-| 文件 | SHA-256 |
-|---|---|
+| 文件                               | SHA-256                                                            |
+| ---------------------------------- | ------------------------------------------------------------------ |
 | 发布 `DMSSRSolitonChargeDecay.dll` | `116e1a68a316640e4670c9847ee52bc84b42d75c3be2c32f0bf46881e4083a99` |
 | `DMSSR.dll`（Workshop 3835512735） | `d28367b8af9e44fe6354dd78b07082bdb10984ad0b8c93343f69e29660a2964d` |
-| `Assembly-CSharp.dll` | `82387f78262461e53bb06a67c3945912b876d1fdb07235122bbb6e59d073f125` |
-| `0Harmony.dll` | `c8ef7856b2be3cf24b345c9b5c2f197f68fcf92649635064fce7b3ccc8f77cb0` |
+| `Assembly-CSharp.dll`              | `82387f78262461e53bb06a67c3945912b876d1fdb07235122bbb6e59d073f125` |
+| `0Harmony.dll`                     | `c8ef7856b2be3cf24b345c9b5c2f197f68fcf92649635064fce7b3ccc8f77cb0` |
 
 ## 更新、退役与回退
 

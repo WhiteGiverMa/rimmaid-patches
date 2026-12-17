@@ -24,11 +24,11 @@ Player-owned equipped weapons and turrets receive an immediate toggle between **
 
 已用本机实际 XML 的七个 verb 配置做离线实例测试：
 
-| 来源 | 枪械 / 炮塔枪 |
-|---|---|
-| DMS II `3819799478` | `DMS_M214Gatlinggun`, `DMS_GAU19Gatlinggun`, `DMS_GAU4Gatlinggun_Hold`, `DMS_GAU4Gatlinggun`, `DMS_GAU8Gatlinggun` |
-| DMS II 守门人 | `DMS_Turret_GateKeeper` 的 `DMS_Gun_GateKeeper` |
-| AncientCorps `3469398006` | `DMS_Gsh30Gatlinggun`（鞭笞者） |
+| 来源                      | 枪械 / 炮塔枪                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| DMS II `3819799478`       | `DMS_M214Gatlinggun`, `DMS_GAU19Gatlinggun`, `DMS_GAU4Gatlinggun_Hold`, `DMS_GAU4Gatlinggun`, `DMS_GAU8Gatlinggun` |
+| DMS II 守门人             | `DMS_Turret_GateKeeper` 的 `DMS_Gun_GateKeeper`                                                                    |
+| AncientCorps `3469398006` | `DMS_Gsh30Gatlinggun`（鞭笞者）                                                                                    |
 
 还驱动了真实 Weapon Station DLL 的无人/有人实例、FFF `Building_TurretCapacity` 子类。
 
@@ -72,12 +72,12 @@ Version 1.0.1 normalizes inherited `MethodInfo` aliases before More weapon sound
 
 核查日期：2026-11-07。运行目录不含第三方 DLL。
 
-| DLL | SHA-256 |
-|---|---|
-| `Assembly-CSharp.dll` / 1.7.5000 rev1275 | `d55aa8e47fa3c5463ca85b0eccd51f195b4bbcd04f56da3af21c2f6688a81254` |
-| FFF 1.7 `Fortified.dll` | `eb7b2a3af12257c9868bf37b8dccbf92e63cc352e9717f7730ac61ab655723b9` |
+| DLL                                                         | SHA-256                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `Assembly-CSharp.dll` / 1.7.5000 rev1275                    | `d55aa8e47fa3c5463ca85b0eccd51f195b4bbcd04f56da3af21c2f6688a81254` |
+| FFF 1.7 `Fortified.dll`                                     | `eb7b2a3af12257c9868bf37b8dccbf92e63cc352e9717f7730ac61ab655723b9` |
 | More weapon sounds 1.7 `GAUSOUND.dll` / 2026-11-10 兼容核查 | `b3edf208e0b058d306c2f472042f282670fdef707044a4db76c1017e532f088f` |
-| Harmony 3.0.0.0 / 2026-11-10 核查 | `c8ef7856b2be3cf24b345c9b5c2f197f68fcf92649635064fce7b3ccc8f77cb0` |
+| Harmony 3.0.0.0 / 2026-11-10 核查                           | `c8ef7856b2be3cf24b345c9b5c2f197f68fcf92649635064fce7b3ccc8f77cb0` |
 
 上游介绍：[FFF](https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851)、[DMS II](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478)、[AncientCorps](https://steamcommunity.com/sharedfiles/filedetails/?id=3469398006)。
 

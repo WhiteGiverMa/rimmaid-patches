@@ -16,10 +16,10 @@
 
 2026-10-14：Release 构建 0 警告 / 0 错误，C# LSP 无诊断。真实 BlackScience DLL（仅在临时 QA 副本重定向旧 Unity 程序集引用，部署原件不变）、真实游戏 MeshPool/UnityStubs/Harmony 3 驱动：
 
-* 修前两个原静态字段均与公共网格同引用，公共 UV 被转置、名字被覆盖。
-* 修后真实 Harmony 注册及原静态初始化成功，两个巨剑副本独立，公共 UV/名字保持不变，巨剑转置 UV、顶点、法线、三角形一致。
-* 原 `ResolveHeldDrawTransform` 的 12 个角度及分支边界验证通过。
-* 真实 `UnityWorld.InstantiateObject` 的无工厂路径确认返回原网格。
+- 修前两个原静态字段均与公共网格同引用，公共 UV 被转置、名字被覆盖。
+- 修后真实 Harmony 注册及原静态初始化成功，两个巨剑副本独立，公共 UV/名字保持不变，巨剑转置 UV、顶点、法线、三角形一致。
+- 原 `ResolveHeldDrawTransform` 的 12 个角度及分支边界验证通过。
+- 真实 `UnityWorld.InstantiateObject` 的无工厂路径确认返回原网格。
 
 未启动游戏，未做门动画/实际巨剑贴图的视觉验收。正常重启后读档，查看一扇原先异常的门是否恢复；正常游玩时观察巨剑朝向。本补丁不处理该模组缺 Vulkan shader variant / material 为 null 的独立问题。
 

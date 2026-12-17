@@ -10,7 +10,9 @@
 ## 1. 现象与根因（Root Cause）
 
 ### 1.1 机兵使用受体凝胶后「退行性病变」只增不减
+
 在《失能机关：复乐园》中：
+
 1. 每当神经信号效率（`DMSSR_BiogelReservoir`）向下跌破 `90`、`80`……`10`、`0` 等整十刻度时，`Hediff_BiogelReservoir.OnSignalEfficiencyDrop` 按 `(100 - 刻度)%` 概率向随机非缺失部位施加 `DMS_DegenerativeSyndrome`（退行性病变）。
 2. `DMS_DegenerativeSyndrome` 自带 `<severityPerDay>0.15</severityPerDay>` 与 `HediffComp_DegenerativeSyndromeSpread`（每跨过 `0.25` 严重度向另一随机部位扩散），**没有随神经信号效率自然回退的机制**；它的唯一消除机制是 XML 上的 `HediffCompProperties_RemoveIfOtherHediff`，监听 `NeuroglueHigh`（受体凝胶生效，持续约 5.56 天）。
 3. 人类殖民者走原版 `Thing.Ingested` 服用 `Neuroglue` 时，会依次执行全部 3 个 `IngestionOutcomeDoer`：
@@ -31,12 +33,15 @@
    导致合成机兵使用受体凝胶时**只加了 25 点神经信号效率，漏掉了 `NeuroglueHigh` 与异肢症降级**，身上的退行性病变永远无法消除，只能无限增长并传遍全身。
 
 ### 1.2 满效率或无储槽的患病机兵被 `CanRefill` 拦截
+
 上游 `JobDriver_UseNeuroglue.CanRefill(Pawn)` 要求 `Hediff_BiogelReservoir.Find(target)?.Fuel < 100f`：
+
 - 若机兵在神经信号效率 `100 / 100` 时仍携带有旧的退行性病变；
 - 或普通改装机兵因消耗免死次数（`DMS_DeathCheat`）在 `HediffComp_MechCustomization.Advance` 中染上了退行性病变（此类机兵没有 `Hediff_BiogelReservoir`）；
-上游会直接返回 `false`，导致手动右键喂胶与自用全部失效。
+  上游会直接返回 `false`，导致手动右键喂胶与自用全部失效。
 
 ### 1.3 缺乏机兵自动使用 AI 与右键菜单全图扫描
+
 - 合成人形机兵底层为 `IsMechanoid == true`、`Humanlike == false`，无 `Pawn_DrugPolicyTracker` 用药方针，上游也未在 `DMS_HumanlikeMech` / `DMS_Mechanoid` / `DMSSR_Cephalopoda` / `DMSSR_Hydra` 行为树中接入自动使用 `DMS_UseNeuroglue` 的 `JobGiver`。
 - 上游 `FloatMenuOptionProvider_UseNeuroglue.GetOptionsFor` 在右键机兵时使用 `actor.Map.listerThings.AllThings.Where(t => t.def.defName == "Neuroglue" && Available(actor, t)).OrderBy(...)` 遍历全图数万个 `Thing` 并逐个跑寻路检查。
 
@@ -60,6 +65,7 @@
 ## 3. 验证结果（Offline RED / GREEN）
 
 运行 `pwsh -NoProfile -File Validation/validate.ps1`（使用真实 `Assembly-CSharp.dll`、`DMS.dll`、`DMSSR.dll`、`Fortified.dll`）：
+
 - **RED（7 项断言通过）**：复现上游机兵在 `62.98` 效率、9 处退行性病变时使用 1 支受体凝胶后效率升至 `87.98`，但无 `NeuroglueHigh`、9 处退行性病变原封不动；复现 `100 / 100` 效率或无储槽患病机兵被 `CanRefill` 拒绝。
 - **GREEN（96 项断言通过）**：验证 `87.98` 效率带 9 处退行性病变 + 排异 + 2 级异肢症的机兵自动取用 1 支受体凝胶后，效率升至 `100`、获得 `NeuroglueHigh`、9 处退行性病变与排异在下一 tick 全部清零、异肢症降为 1 级并在第二支后痊愈停止用药；验证无储槽机兵清除免死病变、`75.05 / 75.00` 阈值边界、征召/休眠/交战保护、禁用/不可达过滤与 600 ticks 零查询退避、4 棵真实行为树 XML XPath 命中，以及 20 万次热路径 `0 B` GC 分配。
 

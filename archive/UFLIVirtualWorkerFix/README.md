@@ -170,6 +170,7 @@ GREEN: all skills level=15, CombinedDisabledWorkTags=None,
    - 把 `pawn.skills.skills` 的所有技能都设为 `skillLevel`，而不只是
      `workSkill`（屠宰的 `efficiencyStat` 可能依赖 Crafting/Cooking，
      第三方补丁也可能读 Crafting）。
+
 3. 如果只想最小改动：至少在 `Refresh` 里检测
    `pawn.skills.GetSkill(workSkill).TotallyDisabled`，为 true 时换一个
    不使用该背景/特性的 pawn，或直接设置

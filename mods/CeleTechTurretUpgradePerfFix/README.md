@@ -1,13 +1,13 @@
 # 天工铸造炮塔升级扫描优化 / CeleTech Turret Upgrade Perf Fix
 
-| 项目 / Item | 值 / Value |
-| --- | --- |
-| packageId | `whitegiver.celetech.turretupgradeperffix` |
-| 版本 / Version | 1.0.0 |
-| 支持 / Supported | RimWorld 1.7 |
-| 依赖 / Depends on | Harmony (`brrainz.harmony`), CeleTech Arsenal MKIII (`TOT.CeleTech.MKIII`, Steam `3446237098`) |
-| 目标 / Target | `CeleTech.Base.WorkGiver_TurretUpgrade` 的全地图工作扫描 / full-map work scan |
-| 类型 / Type | 纯 Harmony 运行时补丁，不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed |
+| 项目 / Item       | 值 / Value                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| packageId         | `whitegiver.celetech.turretupgradeperffix`                                                              |
+| 版本 / Version    | 1.0.0                                                                                                   |
+| 支持 / Supported  | RimWorld 1.7                                                                                            |
+| 依赖 / Depends on | Harmony (`brrainz.harmony`), CeleTech Arsenal MKIII (`TOT.CeleTech.MKIII`, Steam `3446237098`)          |
+| 目标 / Target     | `CeleTech.Base.WorkGiver_TurretUpgrade` 的全地图工作扫描 / full-map work scan                           |
+| 类型 / Type       | 纯 Harmony 运行时补丁，不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed |
 
 ---
 
@@ -69,16 +69,16 @@ The upstream giver advertises `BuildingArtificial` as its candidate group but do
 - **读取时修剪**：查询时移除 `parent == null`、`parent.Destroyed`、`!parent.Spawned` 或 `parent.Map != map` 的条目；销毁、收纳、跨地图移动都不会留下脏数据。
 - **热路径 O(1)**：`HasAnyQueuedUpgrade(map)` 在没有注册项时只做一次 `list.Count == 0` 判断（第一次查询后）；有注册项时只遍历少量 CeleTech 炮塔，不触碰墙/导管/货架。
 
-The patch keeps a **per-map registry** of `Comp_TurretUpgrade` instances. It is filled lazily once from the `BuildingArtificial` lister (for save loads), then incrementally from `Comp_TurretUpgrade.PostSpawnSetup`. Queries prune entries whose parent is destroyed, despawned or on another map. With no turrets, `HasAnyQueuedUpgrade` is a single count check after the first query; with *k* turrets it is O(k), never O(buildings).
+The patch keeps a **per-map registry** of `Comp_TurretUpgrade` instances. It is filled lazily once from the `BuildingArtificial` lister (for save loads), then incrementally from `Comp_TurretUpgrade.PostSpawnSetup`. Queries prune entries whose parent is destroyed, despawned or on another map. With no turrets, `HasAnyQueuedUpgrade` is a single count check after the first query; with _k_ turrets it is O(k), never O(buildings).
 
 四个 Harmony 补丁 / Four Harmony patches:
 
-| # | 目标 / Target | 类型 / Kind | 作用 / Effect |
-| --- | --- | --- | --- |
-| 1 | `JobGiver_Work.PawnCanUseWorkGiver(Pawn, WorkGiver)` | postfix | 当天工 giver 通过原版检查、但地图上没有任何排队升级时，把结果改为 `false`，在 `NonScanJob` / `PotentialWorkThingsGlobal` / `GenClosest` 之前直接跳过。 |
-| 2 | `WorkGiver_Scanner.PotentialWorkThingsGlobal(Pawn)` | prefix（仅 `__instance is WorkGiver_TurretUpgrade`） | 返回**恰好有排队升级的炮塔列表**，作为 `ClosestThingReachable` 的 `customGlobalSearchSet`；global 阶段只检查这些炮塔。没有排队时返回空列表。 |
-| 3 | `WorkGiver_TurretUpgrade.HasJobOnThing(Pawn, Thing, bool)` | prefix | 覆盖不经过 `PawnCanUseWorkGiver` 的直接调用（右键浮动菜单、紧急优先工作、其他模组）：地图上没有排队升级时直接返回 `false`。 |
-| 4 | `Comp_TurretUpgrade.PostSpawnSetup(bool)` | postfix | 把新生成/加载的 comp 注册到其地图。注册是 fast-reject 正确性的前提；若此方法缺失，补丁整体不安装。 |
+| #   | 目标 / Target                                              | 类型 / Kind                                          | 作用 / Effect                                                                                                                                          |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `JobGiver_Work.PawnCanUseWorkGiver(Pawn, WorkGiver)`       | postfix                                              | 当天工 giver 通过原版检查、但地图上没有任何排队升级时，把结果改为 `false`，在 `NonScanJob` / `PotentialWorkThingsGlobal` / `GenClosest` 之前直接跳过。 |
+| 2   | `WorkGiver_Scanner.PotentialWorkThingsGlobal(Pawn)`        | prefix（仅 `__instance is WorkGiver_TurretUpgrade`） | 返回**恰好有排队升级的炮塔列表**，作为 `ClosestThingReachable` 的 `customGlobalSearchSet`；global 阶段只检查这些炮塔。没有排队时返回空列表。           |
+| 3   | `WorkGiver_TurretUpgrade.HasJobOnThing(Pawn, Thing, bool)` | prefix                                               | 覆盖不经过 `PawnCanUseWorkGiver` 的直接调用（右键浮动菜单、紧急优先工作、其他模组）：地图上没有排队升级时直接返回 `false`。                            |
+| 4   | `Comp_TurretUpgrade.PostSpawnSetup(bool)`                  | postfix                                              | 把新生成/加载的 comp 注册到其地图。注册是 fast-reject 正确性的前提；若此方法缺失，补丁整体不安装。                                                     |
 
 没有全局修改 `WorkGiver_Scanner.ShouldSkip`，没有修改 `GenClosest`，没有修改 `ListerThings`，也没有改任何上游 DLL/XML。补丁只在 `__instance is WorkGiver_TurretUpgrade` 时接管。
 
@@ -98,7 +98,7 @@ When nothing is queued, upstream would reject every `BuildingArtificial` candida
 
 **注意 / Note**：有排队升级时，原版的 ≤30 region 预扫描仍然存在；本补丁消除的是其后对全图数千个建筑的 global 扫描，以及无排队时的整次工作搜索。前者是 10+ ms 的主要来源，后者是用户存档中最常见的 0 炮塔/0 排队场景。
 
-When something *is* queued, the bounded ≤30-region pre-pass still exists. What is removed is the subsequent global walk over thousands of buildings, and the entire giver search when nothing is queued (the common zero-turret case).
+When something _is_ queued, the bounded ≤30-region pre-pass still exists. What is removed is the subsequent global walk over thousands of buildings, and the entire giver search when nothing is queued (the common zero-turret case).
 
 ---
 
@@ -154,23 +154,23 @@ pwsh -File .\Validation\validate.ps1
 
 Fixture：真实 `Map` + `ListerThings`，5,000 个 `BuildingArtificial` 墙/导管建筑，0 个天工炮塔。
 
-| 场景 / Case | 上游结果 / Upstream |
-| --- | --- |
-| 5,000 建筑、0 炮塔 | `PawnCanUseWorkGiver == true`；`PotentialWorkThingsGlobal == null`；`ClosestThing_Global` 对 5,000 个候选调用 `HasJobOnThing`，0 个工作 |
-| 5,000 建筑 + 1 个排队炮塔 | 对 5,001 个候选调用 `HasJobOnThing`；最后命中炮塔，返回 job |
+| 场景 / Case               | 上游结果 / Upstream                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 5,000 建筑、0 炮塔        | `PawnCanUseWorkGiver == true`；`PotentialWorkThingsGlobal == null`；`ClosestThing_Global` 对 5,000 个候选调用 `HasJobOnThing`，0 个工作 |
+| 5,000 建筑 + 1 个排队炮塔 | 对 5,001 个候选调用 `HasJobOnThing`；最后命中炮塔，返回 job                                                                             |
 
 ### GREEN（打补丁后 / after the patch）
 
-| 场景 / Case | 结果 / Result |
-| --- | --- |
-| 5,000 面墙、0 炮塔的地图 | `PawnCanUseWorkGiver == false`；`PotentialWorkThingsGlobal` 返回空列表；验证器调用 0 次 |
-| 5,000 建筑 + 1 个排队炮塔 | `PawnCanUseWorkGiver == true`；`PotentialWorkThingsGlobal` 恰好 1 项；验证器调用 1 次（0 面墙）；`HasJobOnThing`/`JobOnThing` 与上游一致 |
-| `TryCompleteFromCarried` / `DevComplete` 完成升级 | 立即回到 0 排队：`PawnCanUseWorkGiver == false`，列表空，验证器 0 次 |
-| 炮塔 despawn / destroy | 注册表立即修剪，回到 `false` |
-| 炮塔 respawn / 新生成 | `PostSpawnSetup` postfix 立即重新注册，回到 `true` |
-| 第二张地图 | 独立懒初始化，互不串扰 |
-| 非 CeleTech 的 `WorkGiver_Scanner` | `PotentialWorkThingsGlobal` 仍是原版 `null`，prefix 不泄漏 |
-| 未生成 pawn（`Map == null`） | 保持原版路径，不强制 `false` |
+| 场景 / Case                                       | 结果 / Result                                                                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 5,000 面墙、0 炮塔的地图                          | `PawnCanUseWorkGiver == false`；`PotentialWorkThingsGlobal` 返回空列表；验证器调用 0 次                                                  |
+| 5,000 建筑 + 1 个排队炮塔                         | `PawnCanUseWorkGiver == true`；`PotentialWorkThingsGlobal` 恰好 1 项；验证器调用 1 次（0 面墙）；`HasJobOnThing`/`JobOnThing` 与上游一致 |
+| `TryCompleteFromCarried` / `DevComplete` 完成升级 | 立即回到 0 排队：`PawnCanUseWorkGiver == false`，列表空，验证器 0 次                                                                     |
+| 炮塔 despawn / destroy                            | 注册表立即修剪，回到 `false`                                                                                                             |
+| 炮塔 respawn / 新生成                             | `PostSpawnSetup` postfix 立即重新注册，回到 `true`                                                                                       |
+| 第二张地图                                        | 独立懒初始化，互不串扰                                                                                                                   |
+| 非 CeleTech 的 `WorkGiver_Scanner`                | `PotentialWorkThingsGlobal` 仍是原版 `null`，prefix 不泄漏                                                                               |
+| 未生成 pawn（`Map == null`）                      | 保持原版路径，不强制 `false`                                                                                                             |
 
 验证输出摘要：
 
@@ -285,9 +285,9 @@ This build was validated against the exact DLL hash above. If upstream adds `Sho
 
 ## 11. 文件与哈希 / Files and hashes
 
-| 文件 / File | SHA256 |
-| --- | --- |
-| `1.7/Assemblies/CeleTechTurretUpgradePerfFix.dll` | `ce73e437a65d417647f7e72e908844aed3e0b473b3bdd65e79f918cffc9d4350` |
+| 文件 / File                                                | SHA256                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| `1.7/Assemblies/CeleTechTurretUpgradePerfFix.dll`          | `ce73e437a65d417647f7e72e908844aed3e0b473b3bdd65e79f918cffc9d4350` |
 | 上游 `CeleTech.Base.dll`（验证基准 / validation baseline） | `8db0c896bbf8c66dbec31e32f69f0facf4a8a02efd11ef8a3a8e3fcdc82f3678` |
 
 构建：`net10.0`，`TreatWarningsAsErrors=true`，0 warnings / 0 errors。验证：9 RED + 46 GREEN assertions。

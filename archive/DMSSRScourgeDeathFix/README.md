@@ -42,14 +42,14 @@ Resurrection, charge consumption and drops remain upstream-owned. Other death pr
 
 2026-11-14，使用指定的真实 1.7 bound `Assembly-CSharp.dll`，直接加载未修改的 Workshop `Fortified.dll`、`DMSSR.dll` 与 Harmony。另以 Cecil 比较安装版与 bound 版的死亡、健康检查、尸体、放置及复活方法 IL，确认一致。
 
-| 场景 / Scenario | RED（无补丁） | GREEN（有补丁） |
-|---|---|---|
-| NPC 首死 → 自动排程复活 → 致命枪伤再死 | 2 Kill、2 尸体、2 条目标错误 | 1 Kill、1 有效尸体、0 Log.Error |
-| 玩家首死 → 主动排程复活 → 再死 | 同上 | 同上 |
-| 再次外部复活 → 第三次死亡 | — | buff 重新应用后正常移除，1 有效尸体、0 错误 |
-| 天灾及其他 HumanlikeMech，致命状态下 `Kill(null)` + 掉落植入物 | 重复死亡、空尸体、null-map 掉落错误 | 正常回调、恰好一件掉落、1 有效尸体、0 错误 |
-| 死亡取消/抛异常（先/后于上游前缀）、移除回调抛异常、原标志为 true | — | 标志正确恢复或保留 |
-| buff 与植入物同时存在；死亡之外正常移除 Hediff | — | 两处保护可组合，正常健康检查不受影响 |
+| 场景 / Scenario                                                   | RED（无补丁）                       | GREEN（有补丁）                             |
+| ----------------------------------------------------------------- | ----------------------------------- | ------------------------------------------- |
+| NPC 首死 → 自动排程复活 → 致命枪伤再死                            | 2 Kill、2 尸体、2 条目标错误        | 1 Kill、1 有效尸体、0 Log.Error             |
+| 玩家首死 → 主动排程复活 → 再死                                    | 同上                                | 同上                                        |
+| 再次外部复活 → 第三次死亡                                         | —                                   | buff 重新应用后正常移除，1 有效尸体、0 错误 |
+| 天灾及其他 HumanlikeMech，致命状态下 `Kill(null)` + 掉落植入物    | 重复死亡、空尸体、null-map 掉落错误 | 正常回调、恰好一件掉落、1 有效尸体、0 错误  |
+| 死亡取消/抛异常（先/后于上游前缀）、移除回调抛异常、原标志为 true | —                                   | 标志正确恢复或保留                          |
+| buff 与植入物同时存在；死亡之外正常移除 Hediff                    | —                                   | 两处保护可组合，正常健康检查不受影响        |
 
 RED **54** 项断言通过（确认原错误）；GREEN **88** 项通过；补丁先于 DMSSR 安装的 GREEN-FIRST **88** 项通过。Release 与验证工程均 `net10.0`、`TreatWarningsAsErrors=true`，**0 warnings / 0 errors**。
 
@@ -69,11 +69,11 @@ The script builds Release, then runs three isolated processes. Paths are overrid
 
 ### 已核对依赖 / Dependency fingerprints
 
-| 文件 / File | SHA256 |
-|---|---|
+| 文件 / File               | SHA256                                                             |
+| ------------------------- | ------------------------------------------------------------------ |
 | bound Assembly-CSharp.dll | `20FB0D97A55AB0568870BA3CCF6CBC28B861952B39AC82276A81DA81D6DCEBF4` |
-| Fortified.dll | `9C135095C0A389AE63C08A514B2751B9B168BDC125AEA9DA8D303F81F8B0E952` |
-| DMSSR.dll | `19714AC9ACD16D78D093FD7B973B5E5D05397794986E82ABD89557F4A0FB1033` |
+| Fortified.dll             | `9C135095C0A389AE63C08A514B2751B9B168BDC125AEA9DA8D303F81F8B0E952` |
+| DMSSR.dll                 | `19714AC9ACD16D78D093FD7B973B5E5D05397794986E82ABD89557F4A0FB1033` |
 
 ## 安装与退役 / Install and retire
 

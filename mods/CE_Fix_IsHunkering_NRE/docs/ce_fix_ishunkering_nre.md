@@ -23,21 +23,21 @@ v1.1 的两个 hook 在活动 CE 上均为冗余，且各自带来真实风险�
 
 ## v1.2 修复方式（窄化后的两个钩子）
 
-| # | 精确目标（Harmony 补丁） | 类型 | 补丁方法 | 行为 |
-|---|---|---|---|---|
-| 1 | `CombatExtended.CompSuppressable` 的 `IsHunkering` 属性 getter（`get_IsHunkering`） | **Finalizer** | `Patch_IsHunkering.Finalizer_IsHunkering` | 仅当 getter 抛出 `NullReferenceException` 时吞掉异常并令结果为 `false`（“不蹲伏”）；其他异常原样返回给 Harmony 重抛；CE 已修复时不抛异常 → **永不触发（inert）**。 |
-| 2 | `CombatExtended.AI.CompTend.TryGiveTacticalJob()` | **Postfix** | `Patch_IsHunkering.Postfix_CompTend_TryGiveTacticalJob` | 仅当返回值已构造为 `CE_JobDefOf.TendSelf` 且 `SelPawn` 被其他 pawn 预约（`ReservationManager.ReservationsReadOnly` 中 `Target == SelPawn && Claimant != SelPawn`）时，把结果置 `null` 并同步 `lastTendJobCheckedAt` 冷却。**在原方法之后执行**：逃进掩体返回的 `GetRunForCoverJob`（非 TendSelf）永远原样通过；此处从不调用 `MakeJob`/`StartJob` → 不会重复分配 job。 |
+| #   | 精确目标（Harmony 补丁）                                                            | 类型          | 补丁方法                                                | 行为                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ----------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `CombatExtended.CompSuppressable` 的 `IsHunkering` 属性 getter（`get_IsHunkering`） | **Finalizer** | `Patch_IsHunkering.Finalizer_IsHunkering`               | 仅当 getter 抛出 `NullReferenceException` 时吞掉异常并令结果为 `false`（“不蹲伏”）；其他异常原样返回给 Harmony 重抛；CE 已修复时不抛异常 → **永不触发（inert）**。                                                                                                                                                                                                    |
+| 2   | `CombatExtended.AI.CompTend.TryGiveTacticalJob()`                                   | **Postfix**   | `Patch_IsHunkering.Postfix_CompTend_TryGiveTacticalJob` | 仅当返回值已构造为 `CE_JobDefOf.TendSelf` 且 `SelPawn` 被其他 pawn 预约（`ReservationManager.ReservationsReadOnly` 中 `Target == SelPawn && Claimant != SelPawn`）时，把结果置 `null` 并同步 `lastTendJobCheckedAt` 冷却。**在原方法之后执行**：逃进掩体返回的 `GetRunForCoverJob`（非 TendSelf）永远原样通过；此处从不调用 `MakeJob`/`StartJob` → 不会重复分配 job。 |
 
 **不再 patch** `CompTacticalManager.TryGiveTacticalJobs`（私有）；不再使用任何会在原方法体之前改变控制流的 Prefix。
 
 行为矩阵：
 
-| 场景 | 活动本地 CE（含修复） | 工坊 CE（未含修复）+ v1.2 | v1.1（旧） |
-|---|---|---|---|
-| `pawn.CurJob == null` 的 IsHunkering 恢复路径 | `CurJob?.def`，无异常 | Finalizer 降级为 false 并 `WarningOnce` | Prefix 完整替代方法体 |
-| 被 TendPatient 预约 + 无敌人（本想 TendSelf） | 内部 guard 返回 null | Postfix 置 null | 提前 Prefix 置 null（等价） |
-| 被 TendPatient 预约 + 有敌人（本该逃进掩体） | `GetRunForCoverJob` 正常返回 | `GetRunForCoverJob` 原样通过 | **Prefix 提前拦截 → 撤退被抑制（bug）** |
-| 未来上游改动 `TryGiveTacticalJobs` | 无补丁，无漂移 | 无补丁，无漂移 | **被陈旧副本遮蔽（bug）** |
+| 场景                                          | 活动本地 CE（含修复）        | 工坊 CE（未含修复）+ v1.2               | v1.1（旧）                              |
+| --------------------------------------------- | ---------------------------- | --------------------------------------- | --------------------------------------- |
+| `pawn.CurJob == null` 的 IsHunkering 恢复路径 | `CurJob?.def`，无异常        | Finalizer 降级为 false 并 `WarningOnce` | Prefix 完整替代方法体                   |
+| 被 TendPatient 预约 + 无敌人（本想 TendSelf） | 内部 guard 返回 null         | Postfix 置 null                         | 提前 Prefix 置 null（等价）             |
+| 被 TendPatient 预约 + 有敌人（本该逃进掩体）  | `GetRunForCoverJob` 正常返回 | `GetRunForCoverJob` 原样通过            | **Prefix 提前拦截 → 撤退被抑制（bug）** |
+| 未来上游改动 `TryGiveTacticalJobs`            | 无补丁，无漂移               | 无补丁，无漂移                          | **被陈旧副本遮蔽（bug）**               |
 
 ## 验证（正确缝：真实 CE 程序集上的 Harmony 拓扑 + 补丁入口行为）
 

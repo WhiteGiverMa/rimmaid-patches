@@ -12,11 +12,11 @@ RimWorld **1.7** 独立小 mod，`whitegiver.ambience.cicadavolume`，版本 1.0
 
 原版没有独立命名为“蝉鸣”的音效，而是三段环境虫鸣录音。本 mod 用同一个滑条调整：
 
-| SoundDef | 使用场景 |
-|---|---|
+| SoundDef                        | 使用场景                         |
+| ------------------------------- | -------------------------------- |
 | `Ambient_NightInsects_Standard` | 温带、寒带、干旱等地图的夜间虫鸣 |
-| `Ambient_NightInsects_Jungle` | 丛林及发光森林的夜间虫鸣 |
-| `Ambient_DayInsects_Jungle` | 丛林及发光森林的白天虫鸣 |
+| `Ambient_NightInsects_Jungle`   | 丛林及发光森林的夜间虫鸣         |
+| `Ambient_DayInsects_Jungle`     | 丛林及发光森林的白天虫鸣         |
 
 **不能从混合录音中只分离某一种昆虫。** 同一录音里的其他声音也会一起变小。使用其他 mod 新增的独立 SoundDef 不在此范围；沿用这三个 SoundDef 的替换录音仍会生效。
 

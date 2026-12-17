@@ -1,13 +1,13 @@
 # DMS 复乐园兼容军团参数调节 / Synthriada Legion Customization Compat
 
-| 项目 / Item | 值 / Value |
-| --- | --- |
-| packageId | `whitegiver.dmssr.legioncustomizationcompat` |
-| 版本 / Version | 1.0.0 |
-| 支持 / Supported | RimWorld 1.7 |
+| 项目 / Item       | 值 / Value                                                                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| packageId         | `whitegiver.dmssr.legioncustomizationcompat`                                                                                                                                                                            |
+| 版本 / Version    | 1.0.0                                                                                                                                                                                                                   |
+| 支持 / Supported  | RimWorld 1.7                                                                                                                                                                                                            |
 | 依赖 / Depends on | Harmony (`brrainz.harmony`), Fortified (`AOBA.Framework`, Steam `3498575851`), DMS Legion (`Srxf.DeadManSwitch.Legion`, Steam `3666117000`), DMS Synthriada (`Cephalopod.DeadManSwitch.Synthriada`, Steam `3835512735`) |
-| 目标 / Target | `DMSSR.UI.MechCustomizationUtility.IsSupportedPawn` + `DMSSR.Patches.Patch_MechCustomization_UnlockOnResearch.ApplyToSpawnedMechs` |
-| 类型 / Type | 两条 Harmony Postfix，不改 DLL/XML，不新增 Def，不写存档字段 / two Harmony postfixes, no DLL/XML edits, no new Defs, nothing scribed |
+| 目标 / Target     | `DMSSR.UI.MechCustomizationUtility.IsSupportedPawn` + `DMSSR.Patches.Patch_MechCustomization_UnlockOnResearch.ApplyToSpawnedMechs`                                                                                      |
+| 类型 / Type       | 两条 Harmony Postfix，不改 DLL/XML，不新增 Def，不写存档字段 / two Harmony postfixes, no DLL/XML edits, no new Defs, nothing scribed                                                                                    |
 
 ---
 
@@ -76,12 +76,12 @@ Therefore `IsSupportedPawn` returns `false`, `CreateWindowFor` returns `null`, a
 
 The audit covered every `StartsWith`/`Contains` occurrence in the decompiled `DMSSR.dll`. Four of them are mechanoid-def gates; the others are unrelated string prefixes.
 
-| # | 位置 / Location (decompiled lines) | 判定 / Predicate | 用途 / Used by | 处理 / Decision |
-| --- | --- | --- | --- | --- |
-| 1 | `MechCustomizationUtility.IsSupportedPawn` 4815–4822 | `DMS_Mech_`, `Contains("DMS_Mech")`, `Cinder_Mech_` | `CanOpenFor` + the Fortified window factory | **Patched** (postfix false→true for `DMSL_Mech_`) |
-| 2 | `GeneSetUtility.IsDmsMechPawn` 18917–18925 | `DMS_Mech_` only | only `Patch_GeneSet_ImprintAuthority` (`GenHostility.HostileTo`) | **Not patched** — adding `DMSL_Mech_` would make every Legion mech non-hostile to any pawn carrying the imprint-authority gene/hediff, changing combat balance far beyond customization |
-| 3 | `CompMechCarrier.HasAllowedMechPrefix` 22908–22918 | `DMS_Mech_`, `DMSSR_Mech_`, `Cinder_Mech_` | `EnsureMountedSpawnCandidatesCached` → random auto-spawned carrier passengers | **Not patched** — adding `DMSL_Mech_` would let DMS carriers spawn Legion mechs as random mounted passengers |
-| 4 | `Patch_MechCustomization_UnlockOnResearch.ApplyToSpawnedMechs` 37234–37278 | `DMS_Mech_` | grants `DMS_MechCustomization` to already-spawned mechs when MicroelectronicsBasics finishes | **Patched** (postfix performs the same scan for `DMSL_Mech_`) |
+| #   | 位置 / Location (decompiled lines)                                         | 判定 / Predicate                                    | 用途 / Used by                                                                               | 处理 / Decision                                                                                                                                                                         |
+| --- | -------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `MechCustomizationUtility.IsSupportedPawn` 4815–4822                       | `DMS_Mech_`, `Contains("DMS_Mech")`, `Cinder_Mech_` | `CanOpenFor` + the Fortified window factory                                                  | **Patched** (postfix false→true for `DMSL_Mech_`)                                                                                                                                       |
+| 2   | `GeneSetUtility.IsDmsMechPawn` 18917–18925                                 | `DMS_Mech_` only                                    | only `Patch_GeneSet_ImprintAuthority` (`GenHostility.HostileTo`)                             | **Not patched** — adding `DMSL_Mech_` would make every Legion mech non-hostile to any pawn carrying the imprint-authority gene/hediff, changing combat balance far beyond customization |
+| 3   | `CompMechCarrier.HasAllowedMechPrefix` 22908–22918                         | `DMS_Mech_`, `DMSSR_Mech_`, `Cinder_Mech_`          | `EnsureMountedSpawnCandidatesCached` → random auto-spawned carrier passengers                | **Not patched** — adding `DMSL_Mech_` would let DMS carriers spawn Legion mechs as random mounted passengers                                                                            |
+| 4   | `Patch_MechCustomization_UnlockOnResearch.ApplyToSpawnedMechs` 37234–37278 | `DMS_Mech_`                                         | grants `DMS_MechCustomization` to already-spawned mechs when MicroelectronicsBasics finishes | **Patched** (postfix performs the same scan for `DMSL_Mech_`)                                                                                                                           |
 
 非机兵前缀 / unrelated prefixes (out of scope, untouched): `DMSSR_ACC_Crop_` (gene-library crop recipes), `DMSSR_Mounted_` (turret IDs), `DMS_AccessConsole_` (access console buildings), `Shell_BlasterSmoke_Releasing` (weather shell), and specific-def checks such as `DMS_Mech_Hydrake`, `DMS_Mech_Shell`, `DMS_Mech_Scourge`, `DMS_Mech_Bullfrog`, `DMS_Mech_Crank`, `DMS_Mech_Facedancer`. None of these gate mech customization, and none can match a `DMSL_Mech_*` def.
 
@@ -109,16 +109,16 @@ The five-parameter panel, cap computation, preview caps, `SetParams`, Scribe per
 
 ### 5.1 `Window_MechCustomization` (lines 4862–~6000)
 
-| 接缝 / Seam | 检查结果 / Result |
-| --- | --- |
-| `OnCorePreOpen` | Calls `GetOrCreateCustomizationComp` then `MechCustomizationCapUtility.GetParamCaps`; no name check, no Legion-specific assumption. |
-| `DrawRight` / `DrawSliders` | Draws the five sliders only after `DMS_Hybrid` research; generic `Mathf`/`Widgets` code. |
-| `ValidateBeforeCommit` / `CommitCustomSettings` | Recomputes caps and calls `HediffComp_MechCustomization.SetParams`; generic. |
-| `GetPreviewCaps` | Rebuilds the part list from installed `HediffComp_Modification` hediffs and queued installs; generic. |
-| `GetAdditionalInstallItemDefs` / `AddCustomTargetPartDefs` / `CustomPartMatches` / `TryBuildCustomInstallEntry` / `TryRestoreCustomInstallEntry` | All gated by `SyntheticBionicUtility.IsSupportedSyntheticBody`; returns empty for Legion bodies (see 5.5). No crash. |
-| `TryCreateCustomJob` / `GetCustomQueueLabel` / protocol queue | `DMSSR.ProtocolSimulation` entry is accepted; job creation is still gated by `DMSSR_PulsatedEmbryte`. Verified with a real `MechModificationQueueEntry`. |
-| Preset save/load | `Fortified.MechModificationPresetUtility` stores `MechModificationPreset` in `FFF_MechModificationPresets`; no DMS prefix or mech-family check. |
-| Footer icon/textures | Upstream `ContentFinder` path; unchanged. |
+| 接缝 / Seam                                                                                                                                      | 检查结果 / Result                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OnCorePreOpen`                                                                                                                                  | Calls `GetOrCreateCustomizationComp` then `MechCustomizationCapUtility.GetParamCaps`; no name check, no Legion-specific assumption.                      |
+| `DrawRight` / `DrawSliders`                                                                                                                      | Draws the five sliders only after `DMS_Hybrid` research; generic `Mathf`/`Widgets` code.                                                                 |
+| `ValidateBeforeCommit` / `CommitCustomSettings`                                                                                                  | Recomputes caps and calls `HediffComp_MechCustomization.SetParams`; generic.                                                                             |
+| `GetPreviewCaps`                                                                                                                                 | Rebuilds the part list from installed `HediffComp_Modification` hediffs and queued installs; generic.                                                    |
+| `GetAdditionalInstallItemDefs` / `AddCustomTargetPartDefs` / `CustomPartMatches` / `TryBuildCustomInstallEntry` / `TryRestoreCustomInstallEntry` | All gated by `SyntheticBionicUtility.IsSupportedSyntheticBody`; returns empty for Legion bodies (see 5.5). No crash.                                     |
+| `TryCreateCustomJob` / `GetCustomQueueLabel` / protocol queue                                                                                    | `DMSSR.ProtocolSimulation` entry is accepted; job creation is still gated by `DMSSR_PulsatedEmbryte`. Verified with a real `MechModificationQueueEntry`. |
+| Preset save/load                                                                                                                                 | `Fortified.MechModificationPresetUtility` stores `MechModificationPreset` in `FFF_MechModificationPresets`; no DMS prefix or mech-family check.          |
+| Footer icon/textures                                                                                                                             | Upstream `ContentFinder` path; unchanged.                                                                                                                |
 
 ### 5.2 `MechCustomizationCapUtility` (lines 32082–32282) vs Legion bodies
 
@@ -132,16 +132,16 @@ The five-parameter panel, cap computation, preview caps, `SetParams`, Scribe per
 
 The installed Legion 1.7 tree uses eight bodies:
 
-| BodyDef | 机兵 / Mechs |
-| --- | --- |
-| `DMS_Bipedal` | AgriculturalFrame, DoctorFrame, DrillingBarge, SupportFrame, IronFace, leopard, ZBZ59D |
-| `DMS_Humanoid_TypeA` | ArmoredGrenadiers, Arsonist, Commandos, DesignatedMarksman, Engineer, Guardian, Shaman, SpecialPolice |
-| `DMS_Humanoid_TypeB` | Commander |
-| `DMSL_MechanicsCavalryman_TypeA` | Scout |
-| `DMSL_Body_Terra` | Terra |
-| `DMS_KillDozer` | panzer |
-| `DMS_LandCrab` | STGeorge (body defined by DMS AncientCorps, Steam `3469398006`) |
-| `DMS_Chop` | CommandingBird drone — deliberately excluded |
+| BodyDef                          | 机兵 / Mechs                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `DMS_Bipedal`                    | AgriculturalFrame, DoctorFrame, DrillingBarge, SupportFrame, IronFace, leopard, ZBZ59D                |
+| `DMS_Humanoid_TypeA`             | ArmoredGrenadiers, Arsonist, Commandos, DesignatedMarksman, Engineer, Guardian, Shaman, SpecialPolice |
+| `DMS_Humanoid_TypeB`             | Commander                                                                                             |
+| `DMSL_MechanicsCavalryman_TypeA` | Scout                                                                                                 |
+| `DMSL_Body_Terra`                | Terra                                                                                                 |
+| `DMS_KillDozer`                  | panzer                                                                                                |
+| `DMS_LandCrab`                   | STGeorge (body defined by DMS AncientCorps, Steam `3469398006`)                                       |
+| `DMS_Chop`                       | CommandingBird drone — deliberately excluded                                                          |
 
 注：安装的 `3666117000/1.7` 实际包含 **20 个 `DMSL_Mech_*` 与 1 个 `DMSL_Drone_CommandingBird`**（共 21 个机兵单位）；上表按实际内容审计。任务简报中的“22”比实际安装内容多 1，验证以真实 XML 为准。
 Note: the installed `3666117000/1.7` tree contains **20 `DMSL_Mech_*` defs and 1 `DMSL_Drone_CommandingBird`** (21 mech units total). The table follows the installed content; the brief's “22” is one higher than what is actually installed, and validation follows the real XML.
@@ -150,7 +150,7 @@ All seven mech bodies contain vanilla/DMS tag-bearing parts (`MechanicalArm`, `M
 
 ### 5.3 `MechCustomizationHeteroUtility` / `MechCustomizationRecipeUtility` (lines 32283–32650)
 
-- `GetBaseImmunity` checks whether the mech's *gestator recipe* (`RecipeDef.products` containing the mech def) uses `SiliCompound`. No Legion 1.7 recipe contains `SiliCompound`, so the base hetero immunity remains 1.1 — the upstream default, not a Legion-specific failure.
+- `GetBaseImmunity` checks whether the mech's _gestator recipe_ (`RecipeDef.products` containing the mech def) uses `SiliCompound`. No Legion 1.7 recipe contains `SiliCompound`, so the base hetero immunity remains 1.1 — the upstream default, not a Legion-specific failure.
 - `GetTotalDeathCheatCharges`, `CountInstalledMods`, `TryApplyDegenerativeSyndrome` are plain hediff/part scans and work on any humanlike/mechanoid body.
 - `GetMechRecipe` caches by `ThingDef` and reads `RecipeDef.products`; it has no name prefix and does not depend on `ThingDef.recipes`/`recipeUsers`.
 - DMSSR does **not** inject a customization recipe into `DMS_Mech_*` or `Cinder_Mech_*` in C# or XML. The only XML patches in `3835512735/1.7/Patches` are the spawner options and the corpse/resurrection list; neither is required for the window. Fortified's modification items are discovered from `CompProperties_AddHediffOnTarget`, so Legion mechs use the same item pool as any other mechanoid.

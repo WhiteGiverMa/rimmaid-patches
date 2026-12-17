@@ -16,9 +16,9 @@
 - Steam `GetPublishedFileDetails` 返回 `result=1`，`time_updated=1794558316`、`file_size=17558643`。本机 `appworkshop_294100.acf` 的安装与最新 manifest 均为 **`161770291871422498`**，`timeupdated` / `latest_timeupdated` 与远端一致。
 - [作者回复](https://steamcommunity.com/workshop/filedetails/discussion/3835512735/738187822665612482/#c738187822665619893)：HTML `data-timestamp=1794495196`，即 **2026-11-12 14:53:16 UTC**（PST 6:53:16am）：「1方法用错了，2没做边界情况保护，3是刻意改成的停火清零 / 我现在修一下」。
 
-| 本机 DLL 基线 | 最后写入 UTC | 字节数 | SHA-256 |
-|---|---|---:|---|
-| 2026-11-12 调查时 | 2026-11-08 20:02:13.2405816 | 719360 | `d28367b8af9e44fe6354dd78b07082bdb10984ad0b8c93343f69e29660a2964d` |
+| 本机 DLL 基线       | 最后写入 UTC                | 字节数 | SHA-256                                                            |
+| ------------------- | --------------------------- | -----: | ------------------------------------------------------------------ |
+| 2026-11-12 调查时   | 2026-11-08 20:02:13.2405816 | 719360 | `d28367b8af9e44fe6354dd78b07082bdb10984ad0b8c93343f69e29660a2964d` |
 | 2026-11-13 本次读取 | 2026-11-13 09:47:18.9376760 | 729088 | `19714ac9acd16d78d093fd7b973b5e5d05397794986e82abd89557f4a0fb1033` |
 
 文件位于工坊目录 `1.7/Assemblies/DMSSR.dll`，本机最后写入对应北京时间 **2026-11-13 17:47:18**。
@@ -66,11 +66,11 @@
 
 重新清点 104 个 Defs XML、85 个中/英/繁中语言 XML；对比旧的 104/79 清单中全部七个相关 Def 的 Verb XML、三语 label 和 description。相关描述均未变，Verb 参数只有三项差异：
 
-| Def | 参数 | 旧 | 新 |
-|---|---|---:|---:|
-| `DMSSR_Soliton_Beam_Light` | `warmupExponentParam` | 300 | **180** |
-| `DMSSR_Soliton_Beam_Light` | `fireRateExponentParam` | 1.5848931925 | **1.5** |
-| `DMSSR_Soliton_Beam_Shotgun` | `beamCount` | 6 | **12** |
+| Def                          | 参数                    |           旧 |      新 |
+| ---------------------------- | ----------------------- | -----------: | ------: |
+| `DMSSR_Soliton_Beam_Light`   | `warmupExponentParam`   |          300 | **180** |
+| `DMSSR_Soliton_Beam_Light`   | `fireRateExponentParam` | 1.5848931925 | **1.5** |
+| `DMSSR_Soliton_Beam_Shotgun` | `beamCount`             |            6 |  **12** |
 
 散布器中英繁文案保留「12 条 / 12 beams」，现已与 XML 一致；聚焦器、重型、炮塔的 Verb XML 与旧清单一致。
 

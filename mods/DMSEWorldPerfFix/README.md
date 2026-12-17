@@ -11,13 +11,13 @@
 
 在 100% 海洋覆盖、约 1,300 个据点（其中 1,028 个工业级以上）的星球上，DMSE 的世界层防空警戒会：
 
-| 现象 | 原版（未打补丁） | 本补丁 |
-|---|---|---|
-| 一次只读的 BVR 节点重建后 `siteList` 里的状态数 | **1,052**（全部是和平基线空状态） | **0** |
-| 每 250 tick 的 `WorldComponentTick` | **1.5–2.3 ms，约 235 KB 垃圾**（每次都一样） | 空表时 **0 B / O(1)**；清退 1,000 个空闲状态 **约 0.11 ms / 40 B** |
-| `MissileDoctrine.For` 每次调用 | 88 B 闭包垃圾 | **0 B**（缓存命中） |
-| `BuildNodes(activeOnly:true)`（每 15 tick） | 200 次 **15.7–16.3 ms** | 200 次 **0.36–0.37 ms**（约 43×） |
-| `StageOf` / `RadarWarm` 结果 | 基准 | **1,300/1,300 完全一致，0 处偏差** |
+| 现象                                            | 原版（未打补丁）                             | 本补丁                                                             |
+| ----------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| 一次只读的 BVR 节点重建后 `siteList` 里的状态数 | **1,052**（全部是和平基线空状态）            | **0**                                                              |
+| 每 250 tick 的 `WorldComponentTick`             | **1.5–2.3 ms，约 235 KB 垃圾**（每次都一样） | 空表时 **0 B / O(1)**；清退 1,000 个空闲状态 **约 0.11 ms / 40 B** |
+| `MissileDoctrine.For` 每次调用                  | 88 B 闭包垃圾                                | **0 B**（缓存命中）                                                |
+| `BuildNodes(activeOnly:true)`（每 15 tick）     | 200 次 **15.7–16.3 ms**                      | 200 次 **0.36–0.37 ms**（约 43×）                                  |
+| `StageOf` / `RadarWarm` 结果                    | 基准                                         | **1,300/1,300 完全一致，0 处偏差**                                 |
 
 ---
 
@@ -132,6 +132,7 @@ private void BuildNodes(List<BVRNode> nodes, bool activeOnly)
 四个互相独立的 Harmony 补丁组（`PatchInstaller` 按名称解析 DMSE 类型，任何一组失败只跳过该组，不会让启动崩掉）：
 
 ### Fix 1 — `StageOf` / `RadarWarm` 不再创建状态
+
 `Source/AirDefenseQueryPatches.cs`
 
 ```csharp
@@ -148,6 +149,7 @@ __result = state != null ? state.stage : WorldComponent_FactionAirDefenseAlert.B
 `RadarWarmPrefix` 同理：有状态返回 `Now >= state.radarWarmUntil`，无状态返回 `true`（新建状态的 `radarWarmUntil == -1` 也返回 `true`）。
 
 ### Fix 2 — 零闭包 `Prune` + 静止状态自动休眠
+
 `Source/AirDefenseTickPatches.cs`
 
 - `WorldComponentTick` 前缀：`siteList.Count == 0` → O(1) 返回（实测 0 B）；否则保持上游 `now % 250 == 0 && Enabled` 的节奏。
@@ -163,12 +165,14 @@ state.faction == parent.Faction
 && stage == baseline && baseline == FastBaselineFor(parent)
 ```
 
-  满足即从 `siteList`/`sites` 休眠移除；不满足则保留。
+满足即从 `siteList`/`sites` 休眠移除；不满足则保留。
+
 - 之后照常调用上游私有的 `EvaluateAll(now)`，**剩余（活跃）据点仍然每 250 tick 评估一次，顺序不变、次数不变**——没有做任何「分片/延迟评估」，因此不存在语义漂移。
 - `FastBaselineFor` 是 `BaselineFor` 的零分配镜像：上游 `WorldObject.GetComponent<T>()` 在 1.7 里是 LINQ（每次分配迭代器），所以这里直接遍历 `parent.AllComps`；唯一无法用缓存回答的情况（据点自己拥有地图，即玩家正在上面）回退到原方法，保证那部分仍是原版行为。
 - `Prune` 本身也加了同样的前缀（防御性）：如果其他补丁/未来版本直接调用 `Prune`，拿到的也是同一套逻辑。
 
 ### Fix 3 — 教义缓存 + 活动扫描节点索引
+
 `Source/DoctrineCachePatches.cs`、`Source/BvrScanPatches.cs`
 
 - `MissileDoctrine.For(FactionDef, IEnumerable<MissileDoctrineDef>)`：只有当 `candidates` 就是 `DefDatabase<MissileDoctrineDef>.AllDefsListForReading` 时才查缓存；缓存未命中时带重入保护调用**原方法**（教义选择逻辑不复制），所以任何自定义候选序列仍然走原版。缓存按 `FactionDef` 建，`DefCount` 或 `Find.World` 变化时整体失效。
@@ -179,16 +183,16 @@ state.faction == parent.Faction
 
 ## 3. 为什么是 100% 行为等价 / Why this is behaviour-preserving
 
-| 上游路径 | 补丁后 | 等价性 |
-|---|---|---|
-| `StageOf(parent)`（无状态） | `BaselineFor(parent)` | 上游会 `Reset` 一个状态，`Reset` 里 `stage = BaselineFor(parent)` |
-| `RadarWarm(parent)`（无状态） | `true` | 上游 `Reset` 后 `radarWarmUntil = -1` ⇒ `Now >= -1` ⇒ `true` |
-| `AirspaceRestrictionUtility` | 只读 `StageOf >= 5` | 基线最大 3（`baselineMilitary`），永不影响封锁圈 |
-| `AllStates` | 少掉的全是基线空状态 | 唯一消费者是 `LogStates` 调试动作，它自己也会 `Decay` 一个空状态 |
-| `ReportObservation` / `ReportHit` / `DevInject` / `DevAddPressure` / `DevSetStage` / `InspectFor` | 不变（仍 `StateFor(create:true)`） | 真实事件发生的那一刻按当时的 `Now` 重建状态，`lastDecayTick = now`、压力为 0，与「保留一个空状态」完全一致 |
-| 休眠判定 | 只有 `stage == baseline`、无记录/波次/压力/计时器/警告时才移除 | 这种状态下 `Evaluate` 只会执行 `Decay()`（0 → 0）与 `NextStage()`（`current == baseline`、`threat == 0` ⇒ 返回基线本身），不会 `SetStage`，不广播，不封锁 |
-| `BuildNodes(activeOnly:true)` | 元素与顺序相同 | GREEN 验证逐元素字符串比对通过（含 `parent.ID`、`Label`、阵营、防御类型、`alertStage`、`rangeFactor`、`jamEff`） |
-| `MissileDoctrine.For` | 缓存值 = 首次调用原方法的结果 | 教义 def 在运行期不变；`DefCount` / 世界变化即失效 |
+| 上游路径                                                                                          | 补丁后                                                         | 等价性                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StageOf(parent)`（无状态）                                                                       | `BaselineFor(parent)`                                          | 上游会 `Reset` 一个状态，`Reset` 里 `stage = BaselineFor(parent)`                                                                                         |
+| `RadarWarm(parent)`（无状态）                                                                     | `true`                                                         | 上游 `Reset` 后 `radarWarmUntil = -1` ⇒ `Now >= -1` ⇒ `true`                                                                                              |
+| `AirspaceRestrictionUtility`                                                                      | 只读 `StageOf >= 5`                                            | 基线最大 3（`baselineMilitary`），永不影响封锁圈                                                                                                          |
+| `AllStates`                                                                                       | 少掉的全是基线空状态                                           | 唯一消费者是 `LogStates` 调试动作，它自己也会 `Decay` 一个空状态                                                                                          |
+| `ReportObservation` / `ReportHit` / `DevInject` / `DevAddPressure` / `DevSetStage` / `InspectFor` | 不变（仍 `StateFor(create:true)`）                             | 真实事件发生的那一刻按当时的 `Now` 重建状态，`lastDecayTick = now`、压力为 0，与「保留一个空状态」完全一致                                                |
+| 休眠判定                                                                                          | 只有 `stage == baseline`、无记录/波次/压力/计时器/警告时才移除 | 这种状态下 `Evaluate` 只会执行 `Decay()`（0 → 0）与 `NextStage()`（`current == baseline`、`threat == 0` ⇒ 返回基线本身），不会 `SetStage`，不广播，不封锁 |
+| `BuildNodes(activeOnly:true)`                                                                     | 元素与顺序相同                                                 | GREEN 验证逐元素字符串比对通过（含 `parent.ID`、`Label`、阵营、防御类型、`alertStage`、`rangeFactor`、`jamEff`）                                          |
+| `MissileDoctrine.For`                                                                             | 缓存值 = 首次调用原方法的结果                                  | 教义 def 在运行期不变；`DefCount` / 世界变化即失效                                                                                                        |
 
 **不写任何自定义存档字段。** 移除补丁后，被休眠的状态会在下一次 `StageOf` / 观测时按原版逻辑重新创建；已经清掉的空状态本来就不承载信息。
 
@@ -200,7 +204,8 @@ state.faction == parent.Faction
 `Assembly-CSharp.dll`（1.7，仅清空 `ModsConfig..cctor` 以避免读写用户配置）与真实的
 `DMSE.dll` / `DMS.dll` / `Fortified.dll`（仅把 `UnityEngine*` 引用重定向到游戏自带的 `UnityStubs.dll`；
 工坊 DLL 本体不被修改）。世界夹具是真实的 `World` + 真实注册的 `PlanetLayer`（`WorldGrid.RegisterPlanetLayer`）
-+ 1,300 个真实 `Settlement`：
+
+- 1,300 个真实 `Settlement`：
 
 ```
 0     .. 1027  1,028 个工业/太空/超凡据点（有 settlementDefense，基线 2）

@@ -2,14 +2,14 @@
 
 # DMS 军团钻井驳机性能优化 / DMS Legion Drilling Barge Perf Fix
 
-| 项目 / Item | 值 / Value |
-| --- | --- |
-| packageId | `whitegiver.dmsl.drillingbargeperffix` |
-| 版本 / Version | 1.0.0 |
-| 支持 / Supported | RimWorld 1.7 |
+| 项目 / Item       | 值 / Value                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| packageId         | `whitegiver.dmsl.drillingbargeperffix`                                                                        |
+| 版本 / Version    | 1.0.0                                                                                                         |
+| 支持 / Supported  | RimWorld 1.7                                                                                                  |
 | 依赖 / Depends on | Harmony (`brrainz.harmony`), The Dead Man's Switch - Legion (`Srxf.DeadManSwitch.Legion`, Steam `3666117000`) |
-| 目标 / Target | `DMSL_Mech_DrillingBarge` 的深钻井工作扫描 / drilling barge deep-drill work scan |
-| 类型 / Type | 纯 Harmony 运行时补丁，不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed |
+| 目标 / Target     | `DMSL_Mech_DrillingBarge` 的深钻井工作扫描 / drilling barge deep-drill work scan                              |
+| 类型 / Type       | 纯 Harmony 运行时补丁，不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed       |
 
 ---
 
@@ -22,7 +22,7 @@
    - `JobGiver_Work.ProcessCell` 对每格调用 `HasJobOnCell` → `CanDrillAt` + `ForbidUtility` + `CellHasValuableDeepResource`；
    - `CellHasValuableDeepResource` → `TryGetDeepResource` 再对每格做 **21 格半径**的 `deepResourceGrid.CountAt/ThingDefAt` 扫描；
    - 每遇到一个非空格还会调用 `CompDrillingBargeDeepResourceOverlay.IsExcludedDeepResource`，它每次都执行 `DefDatabase<ThingDef>.GetNamedSilentFail("DMSL_Mech_DrillingBarge")` 并遍历 `ThingDef.comps`。
-   合计约 **105,625 × 21 ≈ 220 万次网格读取 + 大量 DefDatabase/comps 查找**，每个钻井驳机、每个思考周期一次。装了 `WhileYouAreNearby` 之类会直接调用 `PotentialWorkCellsGlobal` 的模组时同样会触发。
+     合计约 **105,625 × 21 ≈ 220 万次网格读取 + 大量 DefDatabase/comps 查找**，每个钻井驳机、每个思考周期一次。装了 `WhileYouAreNearby` 之类会直接调用 `PotentialWorkCellsGlobal` 的模组时同样会触发。
 2. **实验设置**（`enableDrillingBargeExperimentalWorkLogic = true`）下，`DrillingBargeValidDrillCellsCacheComponent.MapComponentTick` 每 tick 只扫描 4 格，重建完整缓存需要 **26,406 tick**（1× 速度约 7 分钟，约 10.6 游戏小时）；在这段时间里 `GetCachedCells()` 返回旧/空列表，钻井驳机会"看不见"新矿脉，而且这个 4 格/tick 的扫描会永久持续。
 
 On a 325×325 map with bedrock, every `JobGiver_Work` pass for a `DMSL_Mech_DrillingBarge`:

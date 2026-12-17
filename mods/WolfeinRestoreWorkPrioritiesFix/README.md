@@ -38,9 +38,9 @@ if (priorities == null)
 
 Harmony prefix 同时挂到 `CompPostPostAdd` 与 `CompPostPostRemoved`：
 
-* `workSettings == null`、非 humanlike、pawn 为空：放行原方法（原方法本来就会 return）。
-* `workSettings` 已初始化：放行原方法，保存/恢复逻辑完全不变。
-* `workSettings` 非空但未初始化：跳过原方法，不读也不写优先级，把初始化留给原版流程。
+- `workSettings == null`、非 humanlike、pawn 为空：放行原方法（原方法本来就会 return）。
+- `workSettings` 已初始化：放行原方法，保存/恢复逻辑完全不变。
+- `workSettings` 非空但未初始化：跳过原方法，不读也不写优先级，把初始化留给原版流程。
 
 跳过后 `savedPriorities` 为 null，`CompPostPostRemoved` 的既有 fallback 会处理：该工作当前优先级为 0 时恢复为 3。对生成阶段本来就没有优先级的敌人生成 pawn，这是正确语义。
 
@@ -50,11 +50,11 @@ Harmony prefix 同时挂到 `CompPostPostAdd` 与 `CompPostPostRemoved`：
 
 2026-11-09，Release 构建 0 警告 / 0 错误。离线驱动使用真实 `Wolfein.dll`（工坊 3473140562，1.6 目录）、真实游戏 `Assembly-CSharp.dll`（`d55aa8e4…81254`）、Harmony 3，13 项全部通过：
 
-* `CompPostPostAdd` / `CompPostPostRemoved` 均可解析。
-* 未打补丁时真实原方法确实执行并分配 `savedPriorities`（红对照）。
-* 打补丁后两个入口各 1 个 prefix，owner 与方法正确。
-* 未初始化 + humanlike → 跳过；已初始化 → 放行；非 humanlike → 放行；`workSettings == null` → 放行。
-* 真实 `CompPostPostAdd(null)` 在未初始化 pawn 上被跳过，工作设置保持未初始化。
+- `CompPostPostAdd` / `CompPostPostRemoved` 均可解析。
+- 未打补丁时真实原方法确实执行并分配 `savedPriorities`（红对照）。
+- 打补丁后两个入口各 1 个 prefix，owner 与方法正确。
+- 未初始化 + humanlike → 跳过；已初始化 → 放行；非 humanlike → 放行；`workSettings == null` → 放行。
+- 真实 `CompPostPostAdd(null)` 在未初始化 pawn 上被跳过，工作设置保持未初始化。
 
 驱动：`Validation/Driver`。运行：
 
@@ -74,8 +74,8 @@ dotnet build Source/WolfeinRestoreWorkPrioritiesFix.csproj -c Release
 
 核验的上游：
 
-* Wolfein Race 工坊 ID `3473140562`，`1.6/Assemblies/Wolfein.dll` SHA-256 `da150377a172276fc87622873e9e77289582390927881a41845c0a500bf3e322`（2026-11-08 更新版本，在 1.7 加载）。
-* 工坊评论区 2026-11-09 已有同样报错反馈，作者回复“之后会检查相关代码”。
+- Wolfein Race 工坊 ID `3473140562`，`1.6/Assemblies/Wolfein.dll` SHA-256 `da150377a172276fc87622873e9e77289582390927881a41845c0a500bf3e322`（2026-11-08 更新版本，在 1.7 加载）。
+- 工坊评论区 2026-11-09 已有同样报错反馈，作者回复“之后会检查相关代码”。
 
 上游更新后：若作者已修复（`CompPostPostAdd` 增加初始化判断或改在 `PostAdd` 之外处理），禁用本补丁并复核袭击生成即可退役；若方法名变化，启动日志会报 `not found; patch skipped`，此时重新核对补丁目标。回退只需禁用本补丁并重启，不改存档。
 

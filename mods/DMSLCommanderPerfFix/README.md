@@ -1,13 +1,13 @@
 # DMS 军团指挥官与侦察性能修复 / DMS Legion Commander Perf Fix
 
-| 项目 / Item | 值 / Value |
-| --- | --- |
-| packageId | `whitegiver.dmsl.commanderperffix` |
-| 版本 / Version | `1.0.0` |
-| 支持 / Supported | RimWorld `1.7`（本机验证 `1.7.5005 rev1082`） |
+| 项目 / Item         | 值 / Value                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| packageId           | `whitegiver.dmsl.commanderperffix`                                                  |
+| 版本 / Version      | `1.0.0`                                                                             |
+| 支持 / Supported    | RimWorld `1.7`（本机验证 `1.7.5005 rev1082`）                                       |
 | 依赖 / Dependencies | Harmony `brrainz.harmony`；FFF `AOBA.Framework`；Legion `Srxf.DeadManSwitch.Legion` |
-| 构建 / Build | `Release`, `net10.0`, `TreatWarningsAsErrors=true`，0 warnings / 0 errors |
-| 类型 / Type | 独立运行时 Harmony 补丁；不修改上游 DLL/XML；不写任何存档字段 |
+| 构建 / Build        | `Release`, `net10.0`, `TreatWarningsAsErrors=true`，0 warnings / 0 errors           |
+| 类型 / Type         | 独立运行时 Harmony 补丁；不修改上游 DLL/XML；不写任何存档字段                       |
 
 > 纯性能优化，不增加设置、物品或玩法。本次部署不修改 `ModsConfig.xml`；若mod列表中尚未启用，请手动启用。`loadAfter` 已保证它位于 Harmony、FFF 与 Legion 之后。
 >
@@ -19,11 +19,11 @@
 
 用户的 Dubs Performance Analyzer `Harmony Patches` 页面中，`The Dead Man's Switch - Legion` 合计 **2.656 ms/frame**，前三项为：
 
-| 上游补丁 / Upstream patch | 耗时 / Time |
-| --- | ---: |
-| `CommanderAutonomy_SubjectOverseer:Prefix` | 1.272 ms |
-| `CommanderAutonomy_State:Prefix` | 1.060 ms |
-| `AXF12ObservedMap_CheckRemoveMapNow_Patch:Prefix` | 0.167 ms |
+| 上游补丁 / Upstream patch                         | 耗时 / Time |
+| ------------------------------------------------- | ----------: |
+| `CommanderAutonomy_SubjectOverseer:Prefix`        |    1.272 ms |
+| `CommanderAutonomy_State:Prefix`                  |    1.060 ms |
+| `AXF12ObservedMap_CheckRemoveMapNow_Patch:Prefix` |    0.167 ms |
 
 DPA 还给前两项标出了 `(tick, update, other threads)`：Waylith 的 `PawnRenderer` 并行预绘制会读取 `CompOverseerSubject`，因此不能只做一个“主线程碰巧能用”的 Dictionary 缓存。
 
@@ -120,12 +120,12 @@ The harness uses the real managed IL. Its private copy of the specified config-s
 
 ### 输入指纹 / Input fingerprints
 
-| 文件 / File | SHA256 |
-| --- | --- |
+| 文件 / File                             | SHA256                                                             |
+| --------------------------------------- | ------------------------------------------------------------------ |
 | RimWorld 1.7.5005 `Assembly-CSharp.dll` | `82387F78262461E53BB06A67C3945912B876D1FDB07235122BBB6E59D073F125` |
-| Legion `DMS_Legion.dll` | `00AFEC1D5F2B22210E7CCD2FC502D88BC97711155AC160D39FBC1034C85D51EA` |
-| Harmony `0Harmony.dll` | `C8EF7856B2BE3CF24B345C9B5C2F197F68FCF92649635064FCE7B3CCC8F77CB0` |
-| 指定 config-safe bound base | `20FB0D97A55AB0568870BA3CCF6CBC28B861952B39AC82276A81DA81D6DCEBF4` |
+| Legion `DMS_Legion.dll`                 | `00AFEC1D5F2B22210E7CCD2FC502D88BC97711155AC160D39FBC1034C85D51EA` |
+| Harmony `0Harmony.dll`                  | `C8EF7856B2BE3CF24B345C9B5C2F197F68FCF92649635064FCE7B3CCC8F77CB0` |
+| 指定 config-safe bound base             | `20FB0D97A55AB0568870BA3CCF6CBC28B861952B39AC82276A81DA81D6DCEBF4` |
 
 ### RED — 13/13 PASS
 

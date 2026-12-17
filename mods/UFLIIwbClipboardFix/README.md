@@ -73,11 +73,11 @@ pwsh -File Validation/validate.ps1 -Qa '<outside-game QA directory>'
 
 验证基线：
 
-| 组件 | 版本/构建 | SHA-256 |
-|---|---|---|
-| RimWorld `Assembly-CSharp.dll` | 1.7.5005 rev1082 / 1.7.9810.32479 | `82387f78262461e53bb06a67c3945912b876d1fdb07235122bbb6e59d073f125` |
-| UFLI `1.7/Assemblies/UFRecipes.dll` | 1.0.0.0，2026-10-28 构建 | `439713cfc6986565a2c18ea15805d4dbbccbb8f173d08206c6fb9bdf8bcda57a` |
-| 官方 BWM `Assemblies/ImprovedWorkbenches.dll` | 1.6.1.3 | `0913320230337b8482c3903454a3e1417bafb6a7aa80a3703d936736cba827d4` |
+| 组件                                          | 版本/构建                         | SHA-256                                                            |
+| --------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
+| RimWorld `Assembly-CSharp.dll`                | 1.7.5005 rev1082 / 1.7.9810.32479 | `82387f78262461e53bb06a67c3945912b876d1fdb07235122bbb6e59d073f125` |
+| UFLI `1.7/Assemblies/UFRecipes.dll`           | 1.0.0.0，2026-10-28 构建          | `439713cfc6986565a2c18ea15805d4dbbccbb8f173d08206c6fb9bdf8bcda57a` |
+| 官方 BWM `Assemblies/ImprovedWorkbenches.dll` | 1.6.1.3                           | `0913320230337b8482c3903454a3e1417bafb6a7aa80a3703d936736cba827d4` |
 
 官方 BWM 本身只声明到 1.6。本补丁只验证上述组合的剪贴板接口，不代表修复 BWM 的其他 1.7 兼容问题；不自动替换成非官方移植版。
 

@@ -1,14 +1,14 @@
 # HAR 动画缓存性能修复 / HARAnimate Perf Fix
 
-| 项目 / Item | 值 / Value |
-| --- | --- |
-| packageId | `whitegiver.haranimate.perffix` |
-| 版本 / Version | 1.0.0 |
-| 支持 / Supported | RimWorld 1.7（Waylith / 1.7.5005 rev1082 实测） |
-| 依赖 / Depends on | Harmony (`brrainz.harmony`)、HAR BodyPart Animate FrameWork (`dtrndg.haranimate`, Steam `3761190956`) |
-| 目标 / Target | `HARAnimate.Animation.AnimatorCache` / `AnimatorSystem` / `AnimatorCacheCleaner` |
-| 类型 / Type | 纯 Harmony 运行时补丁；不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed |
-| 加载顺序 / Load order | `loadAfter: dtrndg.haranimate`, `erdelf.HumanoidAlienRaces`, `brrainz.harmony` |
+| 项目 / Item           | 值 / Value                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| packageId             | `whitegiver.haranimate.perffix`                                                                         |
+| 版本 / Version        | 1.0.0                                                                                                   |
+| 支持 / Supported      | RimWorld 1.7（Waylith / 1.7.5005 rev1082 实测）                                                         |
+| 依赖 / Depends on     | Harmony (`brrainz.harmony`)、HAR BodyPart Animate FrameWork (`dtrndg.haranimate`, Steam `3761190956`)   |
+| 目标 / Target         | `HARAnimate.Animation.AnimatorCache` / `AnimatorSystem` / `AnimatorCacheCleaner`                        |
+| 类型 / Type           | 纯 Harmony 运行时补丁；不改 DLL/XML，不写存档 / runtime Harmony only, no DLL/XML edits, nothing scribed |
+| 加载顺序 / Load order | `loadAfter: dtrndg.haranimate`, `erdelf.HumanoidAlienRaces`, `brrainz.harmony`                          |
 
 上游 `About/About.xml` 的 packageId 已实机核对为 **`dtrndg.haranimate`**（Steam 创意工坊 `3761190956`，DLL 为 `Assemblies/HARAnimate.dll`，1.0.0.0，sha256 `cbeb177c…26ac26e`）。
 
@@ -20,7 +20,7 @@ The upstream `About/About.xml` packageId was verified on disk as **`dtrndg.haran
 
 装了 HAR 身体部件动画（耳朵呼吸、尾巴摆动、翅膀抖动等）之后，即使只有十几个小人，帧率也会随着"有动画的节点数 × 帧数"线性下滑；GC 每帧都会有稳定的小额分配，长时间游戏后表现为周期性卡顿与 GC 峰值。Dubs Performance Analyzer 之类的工具会把热点指到 `HARAnimate.Animation.AnimatorCache.Get` 和 `AnimatorSystem.Evaluate`。
 
-With HAR body-part animation (ear breathing, tail flicking, wing sway…) installed, frame time grows linearly with *animated node count × frame rate* even with a dozen pawns, and the GC sees a steady trickle of small allocations every frame — periodic hitches and GC spikes in long sessions. Profilers point at `HARAnimate.Animation.AnimatorCache.Get` and `AnimatorSystem.Evaluate`.
+With HAR body-part animation (ear breathing, tail flicking, wing sway…) installed, frame time grows linearly with _animated node count × frame rate_ even with a dozen pawns, and the GC sees a steady trickle of small allocations every frame — periodic hitches and GC spikes in long sessions. Profilers point at `HARAnimate.Animation.AnimatorCache.Get` and `AnimatorSystem.Evaluate`.
 
 ---
 
@@ -109,15 +109,15 @@ entry.value = AnimatorSystem.Evaluate(...);   // ← 后写 24 字节 value
 
 四个替换式实现 + 七个 Harmony 补丁，全部保持原方法的签名、返回值与副作用：
 
-| # | 目标 / Target | 类型 / Kind | 作用 / Effect |
-| --- | --- | --- | --- |
-| 1 | `AnimatorCache.Get(Pawn, PawnDrawParms, int, string, int)` | prefix → `false` | 整体替换为 `FastAnimatorCache.Get`：`ConcurrentDictionary<FastCacheKey, FastCacheEntry>` + `TryGetValue` 快路径 + 每条目 `lock (entry)` 刷新。 |
-| 2 | `AnimatorCache.Cleanup(int, int)` | prefix → `false` | 直接在 `ConcurrentDictionary` 上 `foreach`，不再 `ToArray()`。 |
-| 3 | `AnimatorCache.CleanAll()` | prefix → `false` | 清空新缓存，保留原 `[HARAnimate]Cache clear` 日志。 |
-| 4 | `AnimatorCache.CacheCount()` | prefix → `false` | 返回新缓存条目数，让其他模组/调试工具读到的语义不变。 |
-| 5 | `AnimatorCacheCleaner.CacheCleaner()` | prefix → `false` | 相同的 30,000 tick 节流 + 15,000 tick 过期；只在 `Prefs.DevMode` **且确有删除**时打日志。 |
-| 6 | `AnimatorSystem.Register(string, AnimatorStack)` | prefix + postfix | 把 `"race:label"` 镜像进 `ConcurrentDictionary<StackLookupKey, AnimatorStack>`，不发日志、不改上游字典。prefix 与 postfix 都写，容错其他 prefix 抢先吞掉原方法。 |
-| 7 | `AnimatorSystem.Evaluate(Pawn, PawnDrawParms, string, int)` | prefix → `false` | 用 `new StackLookupKey(pawn.def.defName, label)` 直接查镜像字典（**零分配**）；未注册则返回 `BodyAddonTransform.Identity`，与上游一致。 |
+| #   | 目标 / Target                                               | 类型 / Kind      | 作用 / Effect                                                                                                                                                    |
+| --- | ----------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `AnimatorCache.Get(Pawn, PawnDrawParms, int, string, int)`  | prefix → `false` | 整体替换为 `FastAnimatorCache.Get`：`ConcurrentDictionary<FastCacheKey, FastCacheEntry>` + `TryGetValue` 快路径 + 每条目 `lock (entry)` 刷新。                   |
+| 2   | `AnimatorCache.Cleanup(int, int)`                           | prefix → `false` | 直接在 `ConcurrentDictionary` 上 `foreach`，不再 `ToArray()`。                                                                                                   |
+| 3   | `AnimatorCache.CleanAll()`                                  | prefix → `false` | 清空新缓存，保留原 `[HARAnimate]Cache clear` 日志。                                                                                                              |
+| 4   | `AnimatorCache.CacheCount()`                                | prefix → `false` | 返回新缓存条目数，让其他模组/调试工具读到的语义不变。                                                                                                            |
+| 5   | `AnimatorCacheCleaner.CacheCleaner()`                       | prefix → `false` | 相同的 30,000 tick 节流 + 15,000 tick 过期；只在 `Prefs.DevMode` **且确有删除**时打日志。                                                                        |
+| 6   | `AnimatorSystem.Register(string, AnimatorStack)`            | prefix + postfix | 把 `"race:label"` 镜像进 `ConcurrentDictionary<StackLookupKey, AnimatorStack>`，不发日志、不改上游字典。prefix 与 postfix 都写，容错其他 prefix 抢先吞掉原方法。 |
+| 7   | `AnimatorSystem.Evaluate(Pawn, PawnDrawParms, string, int)` | prefix → `false` | 用 `new StackLookupKey(pawn.def.defName, label)` 直接查镜像字典（**零分配**）；未注册则返回 `BodyAddonTransform.Identity`，与上游一致。                          |
 
 ### 3.1 为什么键类型必须是 `IEquatable` / why the key must implement `IEquatable`
 
@@ -149,8 +149,9 @@ internal readonly struct StackLookupKey : IEquatable<StackLookupKey>
 `null` 与 `""` 归一化为同一个值，因为上游 `race + ":" + label` 对两者都得到 `"race:"`。
 
 镜像同时保留两份：
-* `ByRaceAndLabel`（快路径）—— 注册时按**唯一一个** `':'` 切分得到 `(race, label)`；
-* `ByRawKey`（精确副本）—— 如果某个注册键里出现**不止一个** `':'`（种族 defName 或翻译后的部件名里带冒号），无法安全切分，就把整个查找路径切到 `ByRawKey`，用与上游完全相同的 `race + ":" + label` 查询。这种情况下会分配字符串（和上游一样），但**行为 100% 一致**。正常模组环境下永远走快路径。
+
+- `ByRaceAndLabel`（快路径）—— 注册时按**唯一一个** `':'` 切分得到 `(race, label)`；
+- `ByRawKey`（精确副本）—— 如果某个注册键里出现**不止一个** `':'`（种族 defName 或翻译后的部件名里带冒号），无法安全切分，就把整个查找路径切到 `ByRawKey`，用与上游完全相同的 `race + ":" + label` 查询。这种情况下会分配字符串（和上游一样），但**行为 100% 一致**。正常模组环境下永远走快路径。
 
 `null` and `""` collapse to the same value because upstream's concatenation maps both to `"race:"`. The mirror keeps two maps: a fast `(race, label)` map split on the single `':'`, and an exact raw-key copy used as a fallback if any registration ever contains more than one `':'` (behaviour then degrades to exactly upstream's allocating path, never to different results).
 
@@ -212,16 +213,16 @@ lock (entry)                                  // 每个 (pawn, addon, label) 一
 }
 ```
 
-* **绝不使用未同步的 `Dictionary`**：多线程并发读+写普通 `Dictionary` 会抛 `InvalidOperationException`、死循环或读到损坏的桶（NewRatkinPlus 的 `GeneDrawScaleCache` 就栽在这里）。
-* **`lock (entry)` 而不是全局锁**：锁对象是条目自身，不同节点永不竞争；同一节点的两个线程最多排队一次评估。
-* **消除撕裂读**：`slot` / `lastUpdateTick` / `value`（24 字节）全部在锁内读写，读到的 `BodyAddonTransform` 一定来自同一次 `Evaluate`。上游"先写 slot 后写 value"的窗口被彻底关闭。
-* **`Cleanup` 可以并发**：`ConcurrentDictionary` 的无锁枚举 + `TryRemove`。极端情况下删掉一个正被刷新的条目不会产生错误值 —— 那个线程返回自己刚算出的值，下次查询重新插入。
-* **`CleanAll`/`Clear` 可并发**：`ConcurrentDictionary.Clear()` 是线程安全的。
+- **绝不使用未同步的 `Dictionary`**：多线程并发读+写普通 `Dictionary` 会抛 `InvalidOperationException`、死循环或读到损坏的桶（NewRatkinPlus 的 `GeneDrawScaleCache` 就栽在这里）。
+- **`lock (entry)` 而不是全局锁**：锁对象是条目自身，不同节点永不竞争；同一节点的两个线程最多排队一次评估。
+- **消除撕裂读**：`slot` / `lastUpdateTick` / `value`（24 字节）全部在锁内读写，读到的 `BodyAddonTransform` 一定来自同一次 `Evaluate`。上游"先写 slot 后写 value"的窗口被彻底关闭。
+- **`Cleanup` 可以并发**：`ConcurrentDictionary` 的无锁枚举 + `TryRemove`。极端情况下删掉一个正被刷新的条目不会产生错误值 —— 那个线程返回自己刚算出的值，下次查询重新插入。
+- **`CleanAll`/`Clear` 可并发**：`ConcurrentDictionary.Clear()` 是线程安全的。
 
-* Never an unsynchronized `Dictionary`: concurrent read+write on a plain `Dictionary` throws `InvalidOperationException`, spins forever, or returns corrupted buckets.
-* `lock (entry)`, not a global lock: the lock object is the entry itself, so distinct nodes never contend and two threads on the same node queue at most one evaluation.
-* Torn reads are gone: `slot`, `lastUpdateTick` and the 24-byte `value` are only touched under that lock, so a returned `BodyAddonTransform` always comes from a single `Evaluate`. Upstream's "write slot, then value" window is closed.
-* `Cleanup` and `CleanAll` stay concurrent-safe: lock-free enumeration + `TryRemove` / `Clear`.
+- Never an unsynchronized `Dictionary`: concurrent read+write on a plain `Dictionary` throws `InvalidOperationException`, spins forever, or returns corrupted buckets.
+- `lock (entry)`, not a global lock: the lock object is the entry itself, so distinct nodes never contend and two threads on the same node queue at most one evaluation.
+- Torn reads are gone: `slot`, `lastUpdateTick` and the 24-byte `value` are only touched under that lock, so a returned `BodyAddonTransform` always comes from a single `Evaluate`. Upstream's "write slot, then value" window is closed.
+- `Cleanup` and `CleanAll` stay concurrent-safe: lock-free enumeration + `TryRemove` / `Clear`.
 
 ### 4.3 验证结果 / verified result
 
@@ -248,22 +249,22 @@ pwsh -File .\validate.ps1
 2. **red** — 不打补丁，测上游行为并断言 bug 存在。
 3. **green** — 加载本模组、执行 `Mod` 构造函数装补丁，重跑同一套断言并额外做线程压力测试。
 
-1. **bind** — writes a QA-only `bound/Assembly-CSharp.dll` with `Verse.ModsConfig..cctor` emptied, so the validator **can never read or rewrite the user's `ModsConfig.xml`**, plus a type-forwarder-only `bound/UnityEngine.CoreModule.dll` that reproduces 1.7's `WaylithClr.AssemblyNameRedirects = UnityEngine*=UnityStubs`. Workshop and game DLLs are opened read-only.
-2. **red** — no patch; measure upstream and assert the bugs exist.
-3. **green** — load the mod, run its `Mod` constructor, re-run everything plus a thread stress test.
+4. **bind** — writes a QA-only `bound/Assembly-CSharp.dll` with `Verse.ModsConfig..cctor` emptied, so the validator **can never read or rewrite the user's `ModsConfig.xml`**, plus a type-forwarder-only `bound/UnityEngine.CoreModule.dll` that reproduces 1.7's `WaylithClr.AssemblyNameRedirects = UnityEngine*=UnityStubs`. Workshop and game DLLs are opened read-only.
+5. **red** — no patch; measure upstream and assert the bugs exist.
+6. **green** — load the mod, run its `Mod` constructor, re-run everything plus a thread stress test.
 
 实测数据 / measured results:
 
-| 指标 / Metric | RED（上游） | GREEN（本补丁） |
-| --- | --- | --- |
-| `AnimatorSystem.Evaluate`，200,000 次 | **12,800,000 B**（64.0 B/call，字符串拼接） | **0 B**（第二次测量；首次 96 B 为一次性 JIT/初始化开销） |
-| `AnimatorCache.Get`，200,000 次（每次跨刷新边界） | **19,600,000 B**（98.0 B/call） | **0 B** |
-| 16 线程 × 50,000 次并发查询 + Cleanup | 约 2,500 ~ 4,000 次错值读（撕裂，每次运行不同） | **0 错值 / 0 异常** |
-| `CacheRefreshTick = 0` | `DivideByZeroException` | 钳制为 1，正常返回 |
-| 冷条目 tick 0..3 | 返回默认变换（不评估） | 逐位一致 |
-| 槽位语义（tick 1000/1001 同槽、1004 刷新） | — | 逐位一致 |
-| 过期（`Cleanup(40000, 15000)`，3 → 1） | — | 逐位一致 |
-| `CleanAll` | — | 一致 |
+| 指标 / Metric                                     | RED（上游）                                     | GREEN（本补丁）                                          |
+| ------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| `AnimatorSystem.Evaluate`，200,000 次             | **12,800,000 B**（64.0 B/call，字符串拼接）     | **0 B**（第二次测量；首次 96 B 为一次性 JIT/初始化开销） |
+| `AnimatorCache.Get`，200,000 次（每次跨刷新边界） | **19,600,000 B**（98.0 B/call）                 | **0 B**                                                  |
+| 16 线程 × 50,000 次并发查询 + Cleanup             | 约 2,500 ~ 4,000 次错值读（撕裂，每次运行不同） | **0 错值 / 0 异常**                                      |
+| `CacheRefreshTick = 0`                            | `DivideByZeroException`                         | 钳制为 1，正常返回                                       |
+| 冷条目 tick 0..3                                  | 返回默认变换（不评估）                          | 逐位一致                                                 |
+| 槽位语义（tick 1000/1001 同槽、1004 刷新）        | —                                               | 逐位一致                                                 |
+| 过期（`Cleanup(40000, 15000)`，3 → 1）            | —                                               | 逐位一致                                                 |
+| `CleanAll`                                        | —                                               | 一致                                                     |
 
 断言总数 / assertions: **RED 21 + GREEN 51**，全部通过。数值比对使用 24 字节的 `RawTransform` 视图（`Unsafe.As`），是 float 位级比较，不是字符串格式化比较。
 
@@ -275,9 +276,9 @@ pwsh -File .\validate.ps1
 
 为了 100% 行为一致，以下上游行为**故意没有修**（都已在 GREEN 中断言）：
 
-* **冷条目 tick 0..3**：新条目 `slot` 初始为 0，而 `tick / 4 == 0`，于是前 4 tick 直接返回默认 `BodyAddonTransform`（`Scale = (0,0)`，节点不可见），到 tick 4 才自愈。本补丁完全保留。
-* **`CacheRefreshTick` 的实际粒度**：缓存只在 `tick / CacheRefreshTick` 变化时刷新，所以同一槽内的动画值是"冻结"的，这是上游的设计选择，未改动。
-* **`null` label 与 `""` label**：在缓存键里不相等，在栈键里相等（都映射到 `"race:"`）—— 与上游的 `label == other.label` 和 `race + ":" + label` 行为逐位一致。
+- **冷条目 tick 0..3**：新条目 `slot` 初始为 0，而 `tick / 4 == 0`，于是前 4 tick 直接返回默认 `BodyAddonTransform`（`Scale = (0,0)`，节点不可见），到 tick 4 才自愈。本补丁完全保留。
+- **`CacheRefreshTick` 的实际粒度**：缓存只在 `tick / CacheRefreshTick` 变化时刷新，所以同一槽内的动画值是"冻结"的，这是上游的设计选择，未改动。
+- **`null` label 与 `""` label**：在缓存键里不相等，在栈键里相等（都映射到 `"race:"`）—— 与上游的 `label == other.label` 和 `race + ":" + label` 行为逐位一致。
 
 For 100% behavioural parity the following upstream quirks are **intentionally preserved** (and asserted in GREEN): the cold-entry ticks 0..3 default transform, the slot-granular refresh, and the `null` vs `""` label asymmetry between the cache key and the stack key.
 
@@ -308,10 +309,10 @@ The patch is fail-open: a missing target or a failed `Harmony.Patch` only logs a
 3. 加载顺序放在 `dtrndg.haranimate` **之后**（`About.xml` 已声明 `loadAfter`，RimSort/RimPy 会自动处理）。
 4. 无需新开档；本模组不写任何存档数据、不改任何 Def、不改 `ModsConfig.xml`。
 
-1. Subscribe to Harmony and `HAR BodyPart Animate FrameWork`.
-2. Drop the `HARAnimatePerfFix` folder into `RimWorld/Mods/`.
-3. Load **after** `dtrndg.haranimate` (`loadAfter` is declared; RimSort/RimPy handle it).
-4. No new save needed: nothing is scribed, no Def is patched, `ModsConfig.xml` is untouched.
+5. Subscribe to Harmony and `HAR BodyPart Animate FrameWork`.
+6. Drop the `HARAnimatePerfFix` folder into `RimWorld/Mods/`.
+7. Load **after** `dtrndg.haranimate` (`loadAfter` is declared; RimSort/RimPy handle it).
+8. No new save needed: nothing is scribed, no Def is patched, `ModsConfig.xml` is untouched.
 
 ---
 
@@ -325,10 +326,10 @@ The patch is fail-open: a missing target or a failed `Harmony.Patch` only logs a
 >
 > 我在离线环境里用真实的 `Assembly-CSharp.dll`（1.7.5005 rev1082）、真实的 `HARAnimate.dll` 与 `AlienRace.dll` 做了 RED/GREEN 对照，200,000 次查询的结果：
 >
-> | | 上游 | 补丁后 |
-> | --- | --- | --- |
-> | `AnimatorCache.Get` 分配 | 98.0 B/call（19.6 MB / 20 万次） | 0 B |
-> | `AnimatorSystem.Evaluate` 分配 | 64.0 B/call（12.8 MB / 20 万次） | 0 B |
+> |                                | 上游                             | 补丁后 |
+> | ------------------------------ | -------------------------------- | ------ |
+> | `AnimatorCache.Get` 分配       | 98.0 B/call（19.6 MB / 20 万次） | 0 B    |
+> | `AnimatorSystem.Evaluate` 分配 | 64.0 B/call（12.8 MB / 20 万次） | 0 B    |
 >
 > 具体三处（都在 `Source/Animation/`）：
 >
@@ -363,10 +364,10 @@ The patch is fail-open: a missing target or a failed `Harmony.Patch` only logs a
 >
 > I ran a RED/GREEN comparison offline against the real `Assembly-CSharp.dll` (1.7.5005 rev1082), the real `HARAnimate.dll` and `AlienRace.dll`. Over 200,000 lookups:
 >
-> | | upstream | patched |
-> | --- | --- | --- |
-> | `AnimatorCache.Get` allocation | 98.0 B/call (19.6 MB / 200k) | 0 B |
-> | `AnimatorSystem.Evaluate` allocation | 64.0 B/call (12.8 MB / 200k) | 0 B |
+> |                                      | upstream                     | patched |
+> | ------------------------------------ | ---------------------------- | ------- |
+> | `AnimatorCache.Get` allocation       | 98.0 B/call (19.6 MB / 200k) | 0 B     |
+> | `AnimatorSystem.Evaluate` allocation | 64.0 B/call (12.8 MB / 200k) | 0 B     |
 >
 > Three spots, all under `Source/Animation/`:
 >

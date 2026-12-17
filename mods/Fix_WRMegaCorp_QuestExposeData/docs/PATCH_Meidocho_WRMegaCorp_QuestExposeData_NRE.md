@@ -19,6 +19,7 @@ Subnode (illustrative): <quest>Quest_example</quest>
 ```
 
 调用链：
+
 ```
 SavedGameLoaderNow.LoadGameFromSaveFileNow
   → Game.LoadGame → Game.ExposeSmallComponents
@@ -54,6 +55,7 @@ public override void ExposeData()
 **Harmony Transpiler** 移除 `Scribe_Deep.Look<Quest>` 调用。
 
 `ChoiceLetter_CSC.ExposeData()` → 最终 IL:
+
 1. `call ChoiceLetter::ExposeData` — quest 由 Scribe_References 正确处理
 2. `Scribe_Values.Look(ref crashReason)` — 保持不变
 3. `Scribe_Values.Look(ref signalAccept)` — 保持不变

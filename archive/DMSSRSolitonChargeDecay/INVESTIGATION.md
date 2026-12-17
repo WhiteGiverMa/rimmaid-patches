@@ -8,13 +8,13 @@
 
 **设计判断分层：**
 
-| 项目 | 证据判断 |
-|---|---|
-| 持续开火增长活性、射速、伤害与穿甲 | 代码、XML、文案一致，明确设计 |
-| 重型/炮塔停火立即丢弃储能 | 显式分支 + XML 未开启 carry；现有实现选择清零，漏配还是平衡取舍由作者确认 |
-| 聚焦器停火 UI 归零但真实储能尚在 | 显示路径遗漏，真实 DLL 可复现 |
-| Burst 失败后 Idle 状态捕获到零、或一直未保存旧 burst | 生命周期遗漏，真实 DLL 可复现 |
-| 安全模式过热停火清空并锁定冷却 | 文案与 `StartSafetyCooldown` 一致，明确设计，补丁保留 |
+| 项目                                                 | 证据判断                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| 持续开火增长活性、射速、伤害与穿甲                   | 代码、XML、文案一致，明确设计                                             |
+| 重型/炮塔停火立即丢弃储能                            | 显式分支 + XML 未开启 carry；现有实现选择清零，漏配还是平衡取舍由作者确认 |
+| 聚焦器停火 UI 归零但真实储能尚在                     | 显示路径遗漏，真实 DLL 可复现                                             |
+| Burst 失败后 Idle 状态捕获到零、或一直未保存旧 burst | 生命周期遗漏，真实 DLL 可复现                                             |
+| 安全模式过热停火清空并锁定冷却                       | 文案与 `StartSafetyCooldown` 一致，明确设计，补丁保留                     |
 
 ## 调查基线与完整反编译
 
@@ -30,26 +30,26 @@
 - 下述行号为补全引用后的反编译版本 `DMSSR/DMSSR.Verbs/Verb_MechParticleBeam.cs`。
 - XML 清点覆盖 **104 个 Defs XML、79 个中/英/繁中语言 XML**；`Validation/inventory.ps1` 导出全部相关 Def 的原始 Verb XML 和三语文本。
 
-| 上游文件 | SHA-256 |
-|---|---|
-| DMSSR | `d28367b8af9e44fe6354dd78b07082bdb10984ad0b8c93343f69e29660a2964d` |
+| 上游文件        | SHA-256                                                            |
+| --------------- | ------------------------------------------------------------------ |
+| DMSSR           | `d28367b8af9e44fe6354dd78b07082bdb10984ad0b8c93343f69e29660a2964d` |
 | Assembly-CSharp | `82387f78262461e53bb06a67c3945912b876d1fdb07235122bbb6e59d073f125` |
-| Fortified | `9c135095c0a389ae63c08a514b2751b9b168bdc125aea9da8d303f81f8b0e952` |
-| DMS | `d7da222fe2744030d2e8a538ccedd0f854fc848ce0976f953b356fa0e964f030` |
+| Fortified       | `9c135095c0a389ae63c08a514b2751b9b168bdc125aea9da8d303f81f8b0e952` |
+| DMS             | `d7da222fe2744030d2e8a538ccedd0f854fc848ce0976f953b356fa0e964f030` |
 
 ## Def 与类型清单
 
 `SolitonBeamSmall/Medium/Heavy/Shotgun` 是 `graphicData.texPath` 的贴图文件名，实际 defName 如下。
 
-| ThingDef | 中文 / English | 位置 | 类型/关联 |
-|---|---|---|---|
-| `DMSSR_Soliton_Beam_Light` | 孤立子手枪 / soliton pistol | `Things_Weapon/Weapons_Light.xml:181–284` | `ThingWithComps` + `CompEquippable`；`Verb_MechParticleBeam` |
-| `DMSSR_Soliton_Beam` | 机兵孤立子聚焦器 / automatroid soliton focuser | `Things_Weapon/Weapons.xml:552–662` | 同上 |
-| `DMSSR_Soliton_Beam_Heavy` | 机兵孤立子集束器 / automatroid soliton concentrator | `Things_Weapon/Weapons_Heavy.xml:3–112` | 同上，`DMS_AutomatroidHeavyGun` 父 Def |
-| `DMSSR_Soliton_Beam_Shotgun` | 机兵孤立子散布器 / automatroid soliton disperser | `Things_Weapon/Weapons.xml:663–766` | 同上 |
-| `DMS_Turret_BeamLaser` | 执迷之眼 / Eye of Obsession | `Things_Building/DMSSR_Security.xml:3–57` | 原版 `RimWorld.Building_TurretGun`；`turretGunDef=DMS_Gun_BeamLaser` |
-| `DMS_Gun_BeamLaser` | 光束激光系统 / Beam laser system | `Things_Building/DMSSR_Security.xml:58–126` | 炮塔内部 `ThingWithComps` + `CompEquippable`；同一粒子束 Verb |
-| `DMSSR_ResentfulFlame_SGWC` | 憎恶烈炬 / Resentful Flame | `Things_Weapon/Weapons_Heavy.xml:113–226` | `Fortified.Verb_LaunchProjectile_AmmoSwitch` + `Fortified.CompAmmoSwitch`；使用炮弹 |
+| ThingDef                     | 中文 / English                                      | 位置                                        | 类型/关联                                                                           |
+| ---------------------------- | --------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `DMSSR_Soliton_Beam_Light`   | 孤立子手枪 / soliton pistol                         | `Things_Weapon/Weapons_Light.xml:181–284`   | `ThingWithComps` + `CompEquippable`；`Verb_MechParticleBeam`                        |
+| `DMSSR_Soliton_Beam`         | 机兵孤立子聚焦器 / automatroid soliton focuser      | `Things_Weapon/Weapons.xml:552–662`         | 同上                                                                                |
+| `DMSSR_Soliton_Beam_Heavy`   | 机兵孤立子集束器 / automatroid soliton concentrator | `Things_Weapon/Weapons_Heavy.xml:3–112`     | 同上，`DMS_AutomatroidHeavyGun` 父 Def                                              |
+| `DMSSR_Soliton_Beam_Shotgun` | 机兵孤立子散布器 / automatroid soliton disperser    | `Things_Weapon/Weapons.xml:663–766`         | 同上                                                                                |
+| `DMS_Turret_BeamLaser`       | 执迷之眼 / Eye of Obsession                         | `Things_Building/DMSSR_Security.xml:3–57`   | 原版 `RimWorld.Building_TurretGun`；`turretGunDef=DMS_Gun_BeamLaser`                |
+| `DMS_Gun_BeamLaser`          | 光束激光系统 / Beam laser system                    | `Things_Building/DMSSR_Security.xml:58–126` | 炮塔内部 `ThingWithComps` + `CompEquippable`；同一粒子束 Verb                       |
+| `DMSSR_ResentfulFlame_SGWC`  | 憎恶烈炬 / Resentful Flame                          | `Things_Weapon/Weapons_Heavy.xml:113–226`   | `Fortified.Verb_LaunchProjectile_AmmoSwitch` + `Fortified.CompAmmoSwitch`；使用炮弹 |
 
 所有五个粒子束 Verb 的属性类为 **`DMSSR.Verbs.VerbProperties_MechParticleBeam : Verse.VerbProperties`**；Verb 为 **`DMSSR.Verbs.Verb_MechParticleBeam : Verse.Verb`**，没有 FFF 或 DMS 的充能基类，没有专门的充能 ThingComp。`CompEquippable` 持有 VerbTracker。
 
@@ -57,13 +57,13 @@
 
 ### 原生参数
 
-| Def 简写 | warmupTime（瞄准秒） | warmupExponentParam（聚焦 tick） | beamSwitchFire | coldTime XML → 实际 tick | beamCount | damageLinear / damageMax | 耗电 |
-|---|---:|---:|---|---:|---:|---|---|
-| Light | 0.1 | 300 | 缺省 false | 缺省 0 → 60 | 1 | 1 / 2 | false |
-| Medium | 1.0 | 600 | **true** | **120 → 120** | 1 | 3 / 16 | 0.33%/秒 |
-| Heavy | 2.0 | 1800 | 缺省 false | 缺省 0 → 360 | 1 | 3 / 45 | 0.66%/秒 |
-| Shotgun | 0.1 | 300 | 缺省 false | 缺省 0 → 60 | **6** | 1 / 5 | 0.33%/秒 |
-| Turret gun | 2.0 | 1800 | 缺省 false | 缺省 0 → 360 | **4** | 3 / 30 | Verb false，建筑 7500W |
+| Def 简写   | warmupTime（瞄准秒） | warmupExponentParam（聚焦 tick） | beamSwitchFire | coldTime XML → 实际 tick | beamCount | damageLinear / damageMax | 耗电                   |
+| ---------- | -------------------: | -------------------------------: | -------------- | -----------------------: | --------: | ------------------------ | ---------------------- |
+| Light      |                  0.1 |                              300 | 缺省 false     |              缺省 0 → 60 |         1 | 1 / 2                    | false                  |
+| Medium     |                  1.0 |                              600 | **true**       |            **120 → 120** |         1 | 3 / 16                   | 0.33%/秒               |
+| Heavy      |                  2.0 |                             1800 | 缺省 false     |             缺省 0 → 360 |         1 | 3 / 45                   | 0.66%/秒               |
+| Shotgun    |                  0.1 |                              300 | 缺省 false     |              缺省 0 → 60 |     **6** | 1 / 5                    | 0.33%/秒               |
+| Turret gun |                  2.0 |                             1800 | 缺省 false     |             缺省 0 → 360 |     **4** | 3 / 30                   | Verb false，建筑 7500W |
 
 `GetColdTimeTicks`：正数 `coldTime` 优先；否则 `round(warmupExponentParam / 5)`，最少 1 tick。Shotgun 文案写 **12 条**，XML 实际 `beamCount=6`，是独立的文案/参数差异。
 
