@@ -3,6 +3,7 @@ using System.Reflection.Emit;
 using HarmonyLib;
 using MiliraTheOneEntwinedWithYou;
 using MiliraTheOneEntwinedWithYou.GameComponents;
+using MiliraTheOneEntwinedWithYou.Recovery;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -55,10 +56,135 @@ internal static class MTOEWYSettingsPatches
 
     internal static MethodBase RecoveryFailureCallbackMethod()
     {
-        Type callbacks = typeof(MTOEWYMod).GetNestedType("<>c", BindingFlags.NonPublic)
-            ?? throw new MissingMemberException(typeof(MTOEWYMod).FullName, "<>c");
-        return callbacks.GetMethod("<DoSettingsWindowContents>b__14_0", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new MissingMethodException(callbacks.FullName, "<DoSettingsWindowContents>b__14_0");
+        MethodInfo? tryRecoverMethod = AccessTools.Method(
+            typeof(IdealRecoveryLifecycleService),
+            nameof(IdealRecoveryLifecycleService.TryRecover));
+
+        // 1. Primary structural lookup: follow the ldftn passed to CreateConfirmation
+        // right after MTOEWY_RecoveryConfirm inside DoSettingsWindowContents.
+        MethodInfo? settingsMethod = AccessTools.Method(
+            typeof(MTOEWYMod),
+            nameof(MTOEWYMod.DoSettingsWindowContents),
+            new[] { typeof(Rect) });
+        if (settingsMethod != null)
+        {
+            List<CodeInstruction> settingsIl = PatchProcessor.GetOriginalInstructions(settingsMethod);
+            int confirmIndex = settingsIl.FindIndex(instr =>
+                instr.opcode == OpCodes.Ldstr && Equals(instr.operand, RecoveryConfirmKey));
+            if (confirmIndex >= 0)
+            {
+                MethodBase? fromConfirm = null;
+                for (int i = confirmIndex + 1; i < settingsIl.Count; i++)
+                {
+                    if (settingsIl[i].opcode == OpCodes.Ldftn && settingsIl[i].operand is MethodBase candidate)
+                    {
+                        if (IsRecoveryFailureCallback(candidate, tryRecoverMethod))
+                        {
+                            if (fromConfirm != null && fromConfirm != candidate)
+                            {
+                                throw new InvalidOperationException(
+                                    "Multiple MTOEWY recovery confirmation callbacks matched after MTOEWY_RecoveryConfirm.");
+                            }
+                            fromConfirm = candidate;
+                        }
+                    }
+
+                    if (settingsIl[i].operand is MethodInfo called
+                        && called.DeclaringType == typeof(Dialog_MessageBox)
+                        && called.Name == nameof(Dialog_MessageBox.CreateConfirmation))
+                    {
+                        break;
+                    }
+                }
+
+                if (fromConfirm != null)
+                {
+                    return fromConfirm;
+                }
+            }
+        }
+
+        // 2. Fallback structural scan: search MTOEWYMod and all nested compiler-generated
+        // types for a unique method referencing MTOEWY_RecoveryFailed (and TryRecover).
+        const BindingFlags flags = BindingFlags.DeclaredOnly
+            | BindingFlags.Instance
+            | BindingFlags.Static
+            | BindingFlags.Public
+            | BindingFlags.NonPublic;
+
+        var candidates = new List<MethodBase>();
+        var typesToScan = new List<Type> { typeof(MTOEWYMod) };
+        CollectNestedTypes(typeof(MTOEWYMod), typesToScan);
+
+        foreach (Type type in typesToScan)
+        {
+            foreach (MethodInfo method in type.GetMethods(flags))
+            {
+                if (method.IsAbstract || method.ContainsGenericParameters || method.GetMethodBody() == null)
+                {
+                    continue;
+                }
+
+                if (IsRecoveryFailureCallback(method, tryRecoverMethod))
+                {
+                    candidates.Add(method);
+                }
+            }
+        }
+
+        if (candidates.Count == 1)
+        {
+            return candidates[0];
+        }
+
+        if (candidates.Count > 1)
+        {
+            throw new InvalidOperationException(
+                $"Multiple MTOEWY recovery failure callback candidates matched: {string.Join(", ", candidates.Select(c => $"{c.DeclaringType?.FullName}.{c.Name}"))}.");
+        }
+
+        throw new MissingMethodException(
+            typeof(MTOEWYMod).FullName,
+            $"recovery confirmation callback containing '{RecoveryFailedKey}'");
+    }
+
+    private static void CollectNestedTypes(Type root, List<Type> results)
+    {
+        foreach (Type nested in root.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
+        {
+            results.Add(nested);
+            CollectNestedTypes(nested, results);
+        }
+    }
+
+    private static bool IsRecoveryFailureCallback(MethodBase method, MethodInfo? tryRecoverMethod)
+    {
+        List<CodeInstruction> instructions;
+        try
+        {
+            instructions = PatchProcessor.GetOriginalInstructions(method);
+        }
+        catch
+        {
+            return false;
+        }
+
+        int failedKeyCount = 0;
+        bool callsTryRecover = tryRecoverMethod == null;
+        for (int i = 0; i < instructions.Count; i++)
+        {
+            CodeInstruction instr = instructions[i];
+            if (instr.opcode == OpCodes.Ldstr && Equals(instr.operand, RecoveryFailedKey))
+            {
+                failedKeyCount++;
+            }
+            else if (!callsTryRecover && instr.operand is MethodBase called && called == tryRecoverMethod)
+            {
+                callsTryRecover = true;
+            }
+        }
+
+        return failedKeyCount == 1 && callsTryRecover;
     }
 
     internal static IEnumerable<CodeInstruction> RecoveryFailureCallbackTranspiler(

@@ -386,7 +386,7 @@
       "directory": "MTOEWYStasisStorage",
       "packageId": "whitegiver.mtoewy.stasisstorage",
       "status": "game-qa-pending",
-      "source": "local canonical source; added 2026-11-26; 1.0.1 on 2026-11-27 moves frozen pawn storage to WorldComponent after faction/ideo managers, retains the old GameComponent as a migration shell with timetable repair, and verifies real load-order RED/GREEN plus legacy migration; 153 real-DLL checks passed; game QA pending; not published to Workshop"
+      "source": "local canonical source; added 2026-11-26; 1.0.1 on 2026-11-27 moves frozen pawn storage to WorldComponent with legacy migration; 1.0.2 on 2026-12-19 replaces hardcoded compiler-generated callback name with structural IL lookup for MTOEWY v1.4.5.1 (b__15_0) and fixes default 1.7 Workshop reference path; real-DLL Harmony 3 verification passed; game QA pending; not published to Workshop"
     },
     {
       "directory": "PocketSandWeaponCodexCompat",
