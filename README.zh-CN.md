@@ -99,6 +99,7 @@
 | AncotWeaponTurretFix | [Ancot 充能武器炮塔兼容修复](mods/AncotWeaponTurretFix/README.md)，修复非 Pawn 炮塔/武器基站空引用、保留 Verb.Reset() 后的 castCompleteCallback 避免丢冷却无限连发，并为未生成挂载武器补 CompWeaponCharge tick | 2026-12-12 新增，真实 DLL 54 项 RED/GREEN 检查通过，游戏内 QA 待做 |
 | GravshipLandingMapSize | [逆重飞船落地点尺寸选择](mods/GravshipLandingMapSize/README.md)，在奥德赛起飞选点界面提供单航次落图预设尺寸选择，不改 World.info.initialMapSize，含船体安全下限、飞行存读档持久化及 Map Preview 可选联动 | 2026-12-15 新增，含/不含 Map Preview 离线验证通过，游戏内 QA 待做 |
 | WeaponStationMinifiedTickFix | [武器基站打包后停止运转修复](mods/WeaponStationMinifiedTickFix/README.md)，对未 Spawn 的普通/CE 武器基站跳过 Tick() 覆写，消除打包后继续耗电与读档 CompInternalBattery 空引用 | 2026-12-17 新增，真实 DLL 无 CE 9 项 / 含 CE 16 项 RED/GREEN 检查通过，游戏内 QA 待做 |
+| WolfeinBlackScienceCompatFix | [沃芬黑科 1.7 兼容与运行时修复](mods/WolfeinBlackScienceCompatFix/README.md)，将枭研究补丁改为 Harmony 3 FieldRead Infix 与 DMS 军团钻井驳机共存、为非枭机械体研究判空 pawn.skills、并用位置绑定兼容改名参数第三方弹丸的深渊弹反 | 2026-12-19 新增，真实 DLL Harmony 3 验证通过，游戏内 QA 待做 |
 
 完整的上游 mod 历史本地镜像被有意排除。`archive/` 保留给已退役的实验（如 [ConduitRoomStatsFix](archive/ConduitRoomStatsFix/README.zh-CN.md)、[MTOEWYHealthInheritanceFix](archive/MTOEWYHealthInheritanceFix/README.md)、[Fix_WRMegaCorp_QuestPartCSC](archive/Fix_WRMegaCorp_QuestPartCSC/README.md)、[DMSSRSolitonChargeDecay](archive/DMSSRSolitonChargeDecay/README.md)，后者于 2026-11-13 在上游修复及作者确认重型停火清零设计后退役）；`tools/` 保留给非玩法补丁的诊断工具（如 [GizmoDiag](tools/GizmoDiag/README.zh-CN.md)）。
 

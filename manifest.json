@@ -423,6 +423,12 @@
       "packageId": "whitegiver.weaponstation.minifiedtickfix",
       "status": "game-qa-pending",
       "source": "local canonical source; added 2026-12-17; standalone 1.7 Harmony sidecar for Weapon Station 1.4.3 (Workshop 3807251471); skips unspawned station Tick overrides to prevent packed battery drain and load-time null references; real-DLL RED/GREEN passed without CE (9 checks) and with CE (16 checks); game QA pending; not published to Workshop"
+    },
+    {
+      "directory": "WolfeinBlackScienceCompatFix",
+      "packageId": "whitegiver.wolfeinblackscience.compatfix",
+      "status": "game-qa-pending",
+      "source": "local canonical source; added 2026-12-19; standalone 1.7 Harmony 3 sidecar for Wolfein Black Science Expand (Workshop 3717539116, modVersion 1015.2): replaces OwlResearchPatch transpiler with a FieldRead HarmonyInfix on WorkGiverDef.canBeDoneByMechs to coexist with DMS_Legion Drilling Barge deep drilling, guards OwlResearchUtility.LearnResearch against null pawn.skills on non-Owl mechs, and positionally binds Projectile.Impact overrides with renamed first parameters for Abyss parry; real-DLL Harmony 3 verification passed; game QA pending; not published to Workshop"
     }
   ],
   "excluded": [

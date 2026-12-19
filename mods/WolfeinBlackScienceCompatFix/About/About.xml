@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Wolfein Black Science - Owl Research &amp; Parry Compat Fix</name>
+  <author>WhiteGiverMa</author>
+  <packageId>whitegiver.wolfeinblackscience.compatfix</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>WolfeinExpand.BlackScience</packageId>
+      <displayName>Wolfein Black Science Expand</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3717539116</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>WolfeinExpand.BlackScience</li>
+    <li>Srxf.DeadManSwitch.Legion</li>
+  </loadAfter>
+  <description>RimWorld 1.7 compatibility sidecar for Wolfein Black Science Expand:
+1. Replaces OwlResearchPatch's destructive transpiler on JobGiver_Work.PawnCanUseWorkGiver with a Harmony 3 Infix on WorkGiverDef.canBeDoneByMechs so Owl research and DMS_Legion Drilling Barge deep drilling coexist with zero startup errors.
+2. Guards OwlResearchUtility.LearnResearch against null pawn.skills so non-Owl mechs (e.g., Fabricor) do not throw NREs while researching.
+3. Filters Projectile.Impact overrides with non-standard first parameter names out of Projectile_Impact_ParryPatch.TargetMethods and patches them positionally via [HarmonyArgument(0)], preventing Abyss Parry from crashing on third-party bullets (e.g., Frost Ember Bureau, AnestheticGunMod2).</description>
+</ModMetaData>
