@@ -21,8 +21,7 @@ public static class Patches
 	private const string DmsLegionLegacyRepairCallbackName = "<MakeNewToils>b__3_2";
 	private const string MilianRepairDriverTypeName = "Milira.JobDriver_MilianRepair";
 	private const string MilianRepairCallbackName = "<MakeNewToils>b__20_2";
-	private const string MtoewyMechPatchesTypeName = "MiliraTheOneEntwinedWithYou.Careers.IdealMechPatches";
-	private const string MtoewyRepairTickCallbackName = "RepairOneTick";
+	private const string VanillaRepairCallbackName = "<MakeNewToils>b__10_2";
 	private const string AutomatroidWeaponCategory = "AutomatroidWeapon";
 	private const string MechApparelCompClassName = "Fortified.CompMechApparel";
 	private const string TerraBodyTypeCompClassName = "DMS_Legion.CompTerraBodyType";
@@ -32,12 +31,11 @@ public static class Patches
 	private static readonly string[] EligiblePackageIds = { SyntheticPackageId, CorePackageId, DmsLegionPackageId };
 	private static readonly MethodInfo SingleParameterRepairTick = AccessTools.Method(typeof(MechRepairUtility), nameof(MechRepairUtility.RepairTick), new[] { typeof(Pawn) });
 	private static readonly MethodInfo DeltaRepairTick = AccessTools.Method(typeof(MechRepairUtility), nameof(MechRepairUtility.RepairTick), new[] { typeof(Pawn), typeof(int) });
-	private static readonly MethodInfo VanillaRepairTickAction = AccessTools.Method(typeof(JobDriver_RepairMech), "<MakeNewToils>b__10_2");
 	private static readonly Dictionary<Thing, float> GearRepairRemainders = new();
 	private static readonly Dictionary<short, OpCode> OpCodesByValue = BuildOpCodesByValue();
 	private static bool vanillaRepairTransactionAvailable = true;
-	private static bool dmsLegionRepairTransactionAvailable = true;
-	private static bool miliraRepairTransactionAvailable = true;
+	private static bool dmsLegionRepairTransactionAvailable;
+	private static bool miliraRepairTransactionAvailable;
 
 	private static readonly HashSet<string> SyntheticDefNames = new()
 	{
@@ -278,7 +276,7 @@ public static class Patches
 
 	private static void PatchVanillaRepairTransaction(Harmony harmony)
 	{
-		MethodInfo repairTickAction = VanillaRepairTickAction;
+		MethodInfo repairTickAction = FindVanillaRepairTickAction();
 		if (repairTickAction == null)
 		{
 			DisableVanillaRepairTransaction("Vanilla repair callback was not found.");
@@ -288,15 +286,42 @@ public static class Patches
 		harmony.Patch(repairTickAction, transpiler: new HarmonyMethod(AccessTools.Method(typeof(Patches), nameof(TranspileVanillaRepairTransaction))));
 	}
 
-	private static MethodInfo GetMtoewyRepairTickAction()
+	private static MethodInfo FindVanillaRepairTickAction()
 	{
-		Type mechPatchesType = AccessTools.TypeByName(MtoewyMechPatchesTypeName);
-		if (mechPatchesType == null)
+		MethodInfo repairTickAction = AccessTools.Method(typeof(JobDriver_RepairMech), VanillaRepairCallbackName);
+		if (IsRepairTickAction(repairTickAction))
 		{
-			return null;
+			return repairTickAction;
 		}
 
-		return AccessTools.Method(mechPatchesType, MtoewyRepairTickCallbackName, new[] { typeof(Pawn), typeof(JobDriver_RepairMech) });
+		foreach (MethodInfo method in AccessTools.GetDeclaredMethods(typeof(JobDriver_RepairMech)))
+		{
+			if (IsRepairTickAction(method) && CallsRepairTick(method))
+			{
+				return method;
+			}
+		}
+
+		return null;
+	}
+
+	private static bool IsVerifiedRepairTickWrapper(CodeInstruction instruction)
+	{
+		if ((instruction.opcode != OpCodes.Call && instruction.opcode != OpCodes.Callvirt)
+			|| instruction.operand is not MethodInfo target
+			|| !target.IsStatic
+			|| target.ReturnType != typeof(void)
+			|| target.DeclaringType == typeof(Patches))
+		{
+			return false;
+		}
+
+		ParameterInfo[] parameters = target.GetParameters();
+		bool supportedSignature = (parameters.Length == 1 && parameters[0].ParameterType == typeof(Pawn))
+			|| (parameters.Length == 2
+				&& parameters[0].ParameterType == typeof(Pawn)
+				&& parameters[1].ParameterType.IsAssignableFrom(typeof(JobDriver_RepairMech)));
+		return supportedSignature && CallsRepairTick(target);
 	}
 
 	private static void PatchDmsLegionRepairTransaction(Harmony harmony)
@@ -314,6 +339,7 @@ public static class Patches
 			return;
 		}
 
+		dmsLegionRepairTransactionAvailable = true;
 		harmony.Patch(repairTickAction, transpiler: new HarmonyMethod(AccessTools.Method(typeof(Patches), nameof(TranspileDmsLegionRepairTransaction))));
 	}
 
@@ -367,6 +393,7 @@ public static class Patches
 			return;
 		}
 
+		miliraRepairTransactionAvailable = true;
 		harmony.Patch(repairTickAction, transpiler: new HarmonyMethod(AccessTools.Method(typeof(Patches), nameof(TranspileMiliraRepairTransaction))));
 	}
 
@@ -374,8 +401,13 @@ public static class Patches
 	{
 		List<CodeInstruction> code = new(instructions);
 		MethodInfo repairTick = SingleParameterRepairTick;
-		MethodInfo mtoewyRepairTick = GetMtoewyRepairTickAction();
-		int repairTickIndex = code.FindIndex(instruction => Calls(instruction, repairTick) || Calls(instruction, mtoewyRepairTick));
+		int repairTickIndex = code.FindIndex(instruction => Calls(instruction, repairTick));
+		bool wrappedRepairTick = false;
+		if (repairTickIndex < 0)
+		{
+			repairTickIndex = code.FindIndex(IsVerifiedRepairTickWrapper);
+			wrappedRepairTick = repairTickIndex >= 0;
+		}
 		if (repairTickIndex < 0)
 		{
 			DisableVanillaRepairTransaction("Vanilla repair callback changed.");
@@ -387,11 +419,12 @@ public static class Patches
 			return code;
 		}
 
-		if (Calls(code[repairTickIndex], mtoewyRepairTick))
+		if (wrappedRepairTick)
 		{
-			// MiliraTheOneEntwinedWithYou replaces the vanilla RepairTick call with its own
-			// RepairOneTick wrapper (it tracks career progress there). Keep that call intact and
-			// only prepay the gear share before the original energy transaction.
+			// Another mod (such as MiliraTheOneEntwinedWithYou, whose patch class may be
+			// obfuscated) replaced MechRepairUtility.RepairTick(Pawn) with a static wrapper
+			// that still calls RepairTick internally. Keep that wrapper call intact and only
+			// prepay the gear repair share before the original energy transaction.
 			InsertVanillaGearOnlyPrefix(code, transactionStart);
 			return code;
 		}

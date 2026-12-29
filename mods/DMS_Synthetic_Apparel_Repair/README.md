@@ -2,6 +2,23 @@
 
 让 DMS 系列可穿装备的机兵在维修时同时修复磨损的 apparel/武器；不做维修时不影响原版行为。
 
+## 2026-12-29 / MTOEWY 1.4.6.3 混淆类导致原版驱动失效
+
+- 触发源：工坊 `3814027507`《边缘米莉拉养成：与你相连之人》（`FunnyFlandre.milira.theoneentwinedwithyou`）v1.4.6.3（2026-12-29 更新）对内部补丁类启用名称混淆，原 `MiliraTheOneEntwinedWithYou.Careers.IdealMechPatches` 被重命名为混淆名（如 `MiliraTheOneEntwinedWithYou.Careers.pE61D9227E9E4E1F4C6C0`），但其 `RepairTickCall` transpiler 仍会把 `JobDriver_RepairMech.<MakeNewToils>b__10_2` 里的 `MechRepairUtility.RepairTick(Pawn)` 替换为静态包装方法 `RepairOneTick(Pawn, JobDriver_RepairMech)`。
+- 症状：
+  1. 本补丁原先按硬编码类名 `MiliraTheOneEntwinedWithYou.Careers.IdealMechPatches` 查找 `RepairOneTick`，升级后解析返回 `null`，`TranspileVanillaRepairTransaction` 找不到匹配调用点，启动出现红字 `[DMS Synthetic Apparel Repair] Vanilla repair callback changed. Gear repair was disabled for the Vanilla repair driver only...`，停用原版维修驱动的装备维修。
+  2. 同时 `dmsLegionRepairTransactionAvailable` 与 `miliraRepairTransactionAvailable` 初始为 `true`，导致 `AnyGearRepairTransactionAvailable` 保持为真，`MechRepairUtility.CanRepair` 仍因机兵装备受损返回 `true`；殖民者以原版 `JobDriver_RepairMech` 维修可穿装备机兵（如 Lady / Maiden 等）时，既不回复装备耐久又无法触发结束条件，表现为「一直持续维修但装备耐久不涨」。
+- 修复：
+  1. 移除对 MTOEWY 补丁类名的硬编码依赖。`TranspileVanillaRepairTransaction` 在未直接找到 `MechRepairUtility.RepairTick(Pawn)` 时，改用结构化特征 `IsVerifiedRepairTickWrapper` 识别调用点：匹配静态无返回值方法、签名为 `(Pawn)` 或 `(Pawn, JobDriver_RepairMech)`（或基类）、且通过 IL 扫描（`CallsRepairTick`）验证其方法体内实际调用 `MechRepairUtility.RepairTick`。命中后在原版能耗事务前插入 `TryRunVanillaGearRepairOnly`，保留上游包装调用不变；未通过验证仍按 fail-closed 停用。
+  2. 原版维修回调解析新增结构回退（`FindVanillaRepairTickAction`）：优先匹配 `<MakeNewToils>b__10_2`，若未来版本重编号则回退扫描 `JobDriver_RepairMech` 内调用 `RepairTick` 的 `<MakeNewToils>b__*` `void(int)` 回调。
+  3. 修正可选驱动标志初始值：`dmsLegionRepairTransactionAvailable` 与 `miliraRepairTransactionAvailable` 默认为 `false`，仅在对应上游驱动类型实际存在且注册转译器时置为 `true`。
+- 离线验证（真实 RimWorld 1.7.5041.1065 `Assembly-CSharp.dll` + 真实 MTOEWY 1.4.6.3 `MiliraTheOneEntwinedWithYou.dll` + 真实 1.7 `DMS_Legion.dll` + 真实 1.7 `Milira.dll`，隔离进程）：
+  - 原版干净 IL（54 条指令）：插入 `TryRunVanillaGearTransaction` 事务守卫（58 条），`vanillaRepairTransactionAvailable=true`。
+  - 经真实 MTOEWY 1.4.6.3 `pE61D9227E9E4E1F4C6C0.RepairTickCall` 转译后（55 条指令）：`IsVerifiedRepairTickWrapper` 命中 `RepairOneTick`，在能量事务前插入 `TryRunVanillaGearRepairOnly`（57 条，顺序 `11 < 15 < 29`），保留 `RepairOneTick` 调用，`vanillaRepairTransactionAvailable=true`。
+  - 负例验证：将 `RepairTick` 替换为不调用 `MechRepairUtility.RepairTick` 的无关静态方法，`IsVerifiedRepairTickWrapper` 拒绝匹配。
+  - DMS Legion `<MakeNewToils>b__4_3`（58 条）与 Milira `<MakeNewToils>b__20_2`（133 条）转译器均正常插入事务守卫。
+- 发布 SHA256：`63F0D191F1E317E37031F65CDA3ED78B44FF60F91CBBCEF1E1262847DBC91C6B`（`Assemblies/DmsSyntheticApparelRepair.dll`）。
+
 ## 2026-12-01 / 边缘米莉拉养成（MTOEWY）转译冲突
 
 - 触发源：工坊 `3814027507`《边缘米莉拉养成：与你相连之人》（`FunnyFlandre.milira.theoneentwinedwithyou`）1.4.0 于 2026-11-30 22:20 更新后，在 `MiliraTheOneEntwinedWithYou.Careers.IdealMechPatches` 中对 `JobDriver_RepairMech.<MakeNewToils>b__10_2` 注册 transpiler，把 `MechRepairUtility.RepairTick(Pawn)` 调用替换为 `IdealMechPatches.RepairOneTick(Pawn, JobDriver_RepairMech)`，用于养成进度跟踪。
@@ -45,8 +62,14 @@
 
 ## 发布与退役
 
-- 发布 SHA256：`6171F6B3B98B56FCA54846DDCBBCA654C0EA0B52CCD85905B391577644DD36A9`（`Assemblies/DmsSyntheticApparelRepair.dll`，2026-12-01 MTOEWY 兼容版）。上一版 `BA1D44EF3B69D93547D3FE4DE56E879DF603A239F704B77E6F971B4BFD3442E2` 已备份。
-- Legion / 原版 / Milira 维修回调或事务模式一旦变化，必须重新核对签名与实际 IL，并按驱动分别确认守卫注册；不要为了让警告消失而放宽匹配或吞异常。
-- 若上游（DMS Synthetic / Legion / Fortified）原生支持这些机兵的装备维修，评估退役本补丁，而不是只隐藏安全警告。
+- 触发依赖：
+  - RimWorld 1.7（`JobDriver_RepairMech` 与 `MechRepairUtility`）；
+  - 可选上游 `aoba.deadmanswitch.synthetic` / `aoba.deadmanswitch.core` / `aoba.framework`（`Fortified.CompMechApparel`）；
+  - 可选联动维修驱动与转译器：`srxf.deadmanswitch.legion`（`JobDriver_MechRepairMech`）、`ancot.milirarace`（`JobDriver_MilianRepair`）、`funnyflandre.milira.theoneentwinedwithyou`（对原版 `RepairTick` 的包装转译）。
+- 发布 SHA256：`63F0D191F1E317E37031F65CDA3ED78B44FF60F91CBBCEF1E1262847DBC91C6B`（`Assemblies/DmsSyntheticApparelRepair.dll`，2026-12-29 MTOEWY 混淆结构匹配版）。上一版 `6171F6B3B98B56FCA54846DDCBBCA654C0EA0B52CCD85905B391577644DD36A9`（2026-12-01）。
+- 失效与维护信号：
+  - 启动日志出现 `[DMS Synthetic Apparel Repair] ... Gear repair was disabled for the <Driver> repair driver only` 时，说明对应驱动的回调签名、能耗事务 IL 或上游包装结构已变，需反编译重新核对，不要通过放宽校验或吞异常来消除报错。
+- 退役信号：
+  - 若上游（DMS Synthetic / DMS Core / Fortified / DMS Legion）原生支持可穿装备机兵的服装与武器耐久维修，即可评估退役本补丁。
 
 浅测建议：正常重启读档，确认无 “repair transaction changed” 红字；让维修者维修一名装备受损的 Maiden/Lady/Terra/Frogman，观察耐久与能量变化；再分别只保留 Legion、只保留 Milira 的场景验证隔离。
